@@ -1,0 +1,67 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - MN2L Management System </title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+    <header class="navbar">
+        <div class="nav-container">
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="nav-brand">
+
+                <img src="~/images/logo.png"
+                     alt="Logo" height="100" />
+
+                <span> MN2L Management System </span>
+            </a>
+
+            <ul class="nav-links">
+                <li>
+                    <a asp-controller="Home"
+                       asp-action="Index">Home</a>
+                </li>
+
+                <li>
+                    <a asp-controller="Home"
+                       asp-action="Privacy">About</a>
+                </li>
+            </ul>
+
+        </div>
+    </header>
+
+    <!-- MAIN PAGE CONTENT -->
+    <main>
+        @RenderBody()
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p>
+            &copy; @DateTime.Now.Year
+            MN2L Management System.
+            All Rights Reserved.
+        </p>
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>
