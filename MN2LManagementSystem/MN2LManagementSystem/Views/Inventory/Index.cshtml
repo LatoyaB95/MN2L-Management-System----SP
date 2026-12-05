@@ -1,5 +1,100 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@{
+    ViewData["Title"] = "Inventory Dashboard";
 }
+
+<div class="container-fluid mt-4">
+
+    <h2 class="mb-2">Inventory Dashboard</h2>
+    <p class="text-muted">
+        Monitor and manage college supplies and resources.
+    </p>
+
+    <!-- Summary Cards -->
+    <div class="row mt-4">
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm border-0 p-3">
+                <h6 class="text-muted">Total Inventory Items</h6>
+                <h2>0</h2>
+                <span>Items recorded</span>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm border-0 p-3">
+                <h6 class="text-muted">Available Stock</h6>
+                <h2>0</h2>
+                <span>Units available</span>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm border-0 p-3">
+                <h6 class="text-muted">Low Stock Items</h6>
+                <h2 class="text-warning">0</h2>
+                <span>Items need attention</span>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm border-0 p-3">
+                <h6 class="text-muted">Out of Stock</h6>
+                <h2 class="text-danger">0</h2>
+                <span>Items unavailable</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card shadow-sm border-0 mt-4 p-4">
+
+        <h5 class="mb-3">Quick Actions</h5>
+
+        <a asp-controller="Inventory"
+           asp-action="Create"
+           class="btn btn-primary me-2">
+            + Add New Item
+        </a>
+
+        <a asp-controller="Inventory"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            View Inventory
+        </a>
+
+    </div>
+
+    <!-- Recent Stock Movement -->
+    <div class="card shadow-sm border-0 mt-4 p-4">
+
+        <h5>Recent Stock Movements</h5>
+
+        <div class="table-responsive mt-3">
+
+            <table class="table table-hover">
+
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Transaction Type</th>
+                        <th>Quantity</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+                            No stock movements recorded yet.
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

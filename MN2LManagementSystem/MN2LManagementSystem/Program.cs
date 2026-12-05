@@ -1,7 +1,14 @@
+using MySqlConnector;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+// Configure remote MariaDB database connection
+builder.Services.AddMySqlDataSource(
+    builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException(
+        "Database connection string not found."));
+
 
 var app = builder.Build();
 

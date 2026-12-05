@@ -1,0 +1,51 @@
+﻿@model MN2LManagementSystem.Models.Inventory
+@{
+    ViewData["Title"] = "Stock Movement";
+}
+
+<div class="container-mt-4">
+    <h2>Stock Movement </h2>
+
+    <p class="text-muted">
+        Record inventory items received or issued by the institution.
+    </p>
+    <div class="card shadow-sm p-4 mt-4">
+
+        <form>
+            <div class="mb-3">
+                <label class="form-label">Item Name</label>
+                <select class="form-select">
+                    <option value="">Select and inventory item</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Transaction Type </label>
+                <select class="form-select">
+                    <option value="">Select transaction type </option>
+                    <option value="Stock In">Stock In</option>
+                    <option value="Stock Out">Stock Out</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Quantity</label>
+                <input type="number" class="form-control" 
+                       placeholder="Enter quantity" />
+                
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Transaction Date</label>
+                <input type="date" class="form-control"/>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Record Transaction</button>
+
+            <a asp-controller="Inventory"
+            asp-action="Index"
+            class="btn btn-secondary">Cancel</a>
+
+        </form>
+    </div>
+</div>

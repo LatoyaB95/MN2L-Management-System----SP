@@ -1,5 +1,72 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model MN2LManagementSystem.Models.Inventory
 @{
+    ViewData["Title"] = "Add New Inventory Item";
 }
+
+<div class="container mt-4">
+
+    <h2>Add New Inventory Item</h2>
+
+    <p class="text-muted">
+        Enter the details of the inventory item below.
+    </p>
+
+    <div class="card shadow-sm p-4 mt-4">
+
+        <form>
+
+            <div class="mb-3">
+                <label class="form-label">Item Name</label>
+                <input asp-for="ItemName" class="form-control"
+                       placeholder="Enter item name" />
+               <span asp-validation-for="ItemName" class="text-danger"></span> 
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Item Code</label>
+                <input asp-for="ItemCode" class="form-control"
+                       placeholder="Enter item code" />
+                <span asp-validation-for="ItemCode" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Category</label>
+                <input asp-for="Category" class="form-control"
+                       placeholder="Enter category" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Quantity</label>
+                <input asp-for="Quantity" class="form-control"
+                       placeholder="Enter quantity" min="0" />
+                <span asp-validation-for="Quantity" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Unit</label>
+                <input asp-for="Unit" class="form-control"
+                       placeholder="e.g. Boxes, Packs, Pieces" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Minimum Stock Level</label>
+                <input asp-for="MinimumStockLevel" type="number"
+                       class="form-control" min="0" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Item
+            </button>
+
+            <a asp-controller="Inventory"
+               asp-action="Index"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
