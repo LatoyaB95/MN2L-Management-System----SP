@@ -1,5 +1,333 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@{
+    ViewData["Title"] = "Request Details";
+    Layout = "_Layout";
 }
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="dashboard-sidebar">
+
+        <h3>Staff Portal</h3>
+
+        <nav class="sidebar-links">
+
+            <a asp-controller="Dashboard"
+               asp-action="Requester">
+                Dashboard
+            </a>
+
+            <a asp-controller="Requests"
+               asp-action="Create">
+                New Request
+            </a>
+
+            <a asp-controller="Requests"
+               asp-action="MyRequests"
+               class="active">
+                My Requests
+            </a>
+
+            <a href="#">Notifications</a>
+
+            <a asp-controller="Account"
+               asp-action="Profile">
+                My Profile
+            </a>
+
+            <a asp-controller="Account"
+               asp-action="Login">
+                Logout
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <section class="dashboard-content">
+
+        <a asp-controller="Requests"
+           asp-action="MyRequests"
+           class="back-link">
+            &larr; Back to My Requests
+        </a>
+
+        <div class="dashboard-heading">
+
+            <h1>Request Details</h1>
+
+            <p>
+                View request information, status and progress updates.
+            </p>
+
+        </div>
+
+        <!-- REQUEST INFORMATION -->
+
+        <div class="dashboard-panel">
+
+            <div class="request-detail-header">
+
+                <div>
+
+                    <p class="request-reference">
+                        REQ-002
+                    </p>
+
+                    <h2>Air Conditioner Not Working</h2>
+
+                </div>
+
+                <span class="request-status in-progress">
+                    In Progress
+                </span>
+
+            </div>
+
+            <div class="request-detail-grid">
+
+                <div class="detail-item">
+                    <span class="detail-label">Requested By</span>
+                    <p>Staff Member</p>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Department</span>
+                    <p>Library</p>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Request Category</span>
+                    <p>Maintenance and Repairs</p>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Location / Room</span>
+                    <p>Library</p>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Date Submitted</span>
+                    <p>December 1, 2026</p>
+                </div>
+
+                <div class="detail-item">
+
+                    <span class="detail-label">Priority Level</span>
+
+                    <p>
+                        <span class="request-priority high">
+                            High
+                        </span>
+                    </p>
+
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Assigned To</span>
+                    <p>Maintenance Manager</p>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Last Updated</span>
+                    <p>December 2, 2026</p>
+                </div>
+
+            </div>
+
+            <!-- REQUEST DESCRIPTION -->
+
+            <div class="detail-section">
+
+                <h3>Request Description</h3>
+
+                <p>
+                    The air conditioning unit in the library is not
+                    cooling properly. Assistance is required to
+                    inspect and repair the unit.
+                </p>
+
+            </div>
+
+            <!-- SUPPORTING ATTACHMENT -->
+
+            <div class="detail-section">
+
+                <h3>Supporting Attachment</h3>
+
+                <div class="attachment-box">
+
+                    <p>No attachment provided.</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- REQUEST PROGRESS -->
+
+        <div class="dashboard-panel">
+
+            <h2>Request Progress</h2>
+
+            <div class="request-progress">
+
+                <div class="progress-step done">
+
+                    <div class="step-circle">&#10003;</div>
+
+                    <p>Submitted</p>
+
+                    <small>Dec 1, 2026</small>
+
+                </div>
+
+                <div class="progress-step done">
+
+                    <div class="step-circle">&#10003;</div>
+
+                    <p>Assigned</p>
+
+                    <small>Dec 1, 2026</small>
+
+                </div>
+
+                <div class="progress-step current">
+
+                    <div class="step-circle">3</div>
+
+                    <p>In Progress</p>
+
+                    <small>Dec 2, 2026</small>
+
+                </div>
+
+                <div class="progress-step">
+
+                    <div class="step-circle">4</div>
+
+                    <p>Completed</p>
+
+                    <small>Awaiting completion</small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ACTIVITY HISTORY -->
+
+        <div class="dashboard-panel">
+
+            <h2>Activity and Updates</h2>
+
+            <div class="activity-timeline">
+
+                <div class="activity-item">
+
+                    <div class="activity-dot"></div>
+
+                    <div class="activity-content">
+
+                        <h3>Maintenance inspection started</h3>
+
+                        <span class="activity-date">
+                            December 2, 2026
+                        </span>
+
+                        <p>
+                            Maintenance personnel are currently
+                            assessing the air conditioning unit.
+                        </p>
+
+                        <small>
+                            Updated by: Maintenance Manager
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <div class="activity-item">
+
+                    <div class="activity-dot"></div>
+
+                    <div class="activity-content">
+
+                        <h3>Request assigned</h3>
+
+                        <span class="activity-date">
+                            December 1, 2026
+                        </span>
+
+                        <p>
+                            Your request has been assigned to
+                            the Maintenance Manager.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="activity-item">
+
+                    <div class="activity-dot"></div>
+
+                    <div class="activity-content">
+
+                        <h3>Request submitted</h3>
+
+                        <span class="activity-date">
+                            December 1, 2026
+                        </span>
+
+                        <p>
+                            Your request was successfully received
+                            by the Facilities Department.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- COMPLETION REMARKS -->
+
+        <div class="dashboard-panel">
+
+            <h2>Completion Remarks</h2>
+
+            <div class="attachment-box">
+
+                <p>
+                    Completion remarks will be available once
+                    this request has been completed.
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- PAGE ACTIONS -->
+
+        <div class="form-actions">
+
+            <a asp-controller="Requests"
+               asp-action="MyRequests"
+               class="btn-primary">
+                Back to My Requests
+            </a>
+
+        </div>
+
+    </section>
+
+</div>

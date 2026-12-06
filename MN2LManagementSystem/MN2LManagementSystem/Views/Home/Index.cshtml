@@ -1,8 +1,108 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
+    Layout = "_Layout";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="home-page">
+
+    <!-- HERO SECTION -->
+
+    <section class="home-hero">
+
+        <!-- WELCOME CONTENT -->
+
+        <div class="home-hero-content">
+
+            <span class="home-welcome">
+                WELCOME TO MN2L MANAGEMENT SYSTEM
+            </span>
+
+            <h1>
+                Better Facilities.<br />
+                A Better Campus.
+            </h1>
+
+            <p class="home-description">
+
+                Your centralised platform for managing
+                facilities requests, resources
+                and support services.
+
+            </p>
+
+            <div class="home-accent"></div>
+
+            <p class="home-tagline">
+
+                Request. Track. Manage.
+
+            </p>
+
+            <div class="home-actions">
+
+                <a asp-controller="Account"
+                   asp-action="Login"
+                   class="btn-primary home-login-btn">
+
+                    Access Staff Portal &rarr;
+
+                </a>
+
+            </div>
+
+            <div class="home-authorised">
+
+                <svg viewBox="0 0 24 24"
+                     width="18"
+                     height="18"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     aria-hidden="true">
+
+                    <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z" />
+
+                    <path d="m9 12 2 2 4-4" />
+
+                </svg>
+
+                <span>
+                    For authorised college personnel.
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- CAMPUS IMAGE -->
+
+        <div class="home-hero-image">
+
+            <img src="@Url.Content("~/images/Home Page.jpg")"
+                 alt="College campus grounds and buildings" />
+
+        </div>
+
+    </section>
+
+    <!-- CLOSING STATEMENT -->
+
+    <section class="home-closing">
+
+        <h2>
+
+            Supporting Excellence Through
+            Efficient Facilities Management
+
+        </h2>
+
+        <p>
+
+            Creating a safe, productive and
+            well-maintained campus environment.
+
+        </p>
+
+    </section>
+
 </div>
