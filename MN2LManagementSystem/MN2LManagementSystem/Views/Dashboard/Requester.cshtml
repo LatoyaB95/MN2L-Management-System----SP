@@ -35,10 +35,15 @@
                 My Profile
             </a>
 
-            <a asp-controller="Account"
-               asp-action="Login">
-                Logout
-            </a>
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                <button type="submit" class="logout-button">
+                    Logout
+                </button>
+
+            </form>
 
         </nav>
 

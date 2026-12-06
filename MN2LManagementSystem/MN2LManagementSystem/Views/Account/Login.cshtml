@@ -1,4 +1,6 @@
-﻿@{
+﻿@model MN2LManagementSystem.Models.LoginViewModel
+
+@{
     ViewData["Title"] = "Login";
     Layout = "_Layout";
 }
@@ -42,30 +44,40 @@
                   asp-action="Login"
                   method="post">
 
-                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger">
+                </div>
 
                 <div class="form-group">
-                    <label for="Email">Email Address</label>
 
-                    <input type="email"
-                           id="Email"
-                           name="Email"
+                    <label asp-for="Email">Email Address</label>
+
+                    <input asp-for="Email"
+                           type="email"
                            class="form-control"
                            placeholder="Enter your email address"
                            autocomplete="username"
                            required />
+
+                    <span asp-validation-for="Email"
+                          class="text-danger"></span>
+
                 </div>
 
                 <div class="form-group">
-                    <label for="Password">Password</label>
 
-                    <input type="password"
-                           id="Password"
-                           name="Password"
+                    <label asp-for="Password">Password</label>
+
+                    <input asp-for="Password"
+                           type="password"
                            class="form-control"
                            placeholder="Enter your password"
                            autocomplete="current-password"
                            required />
+
+                    <span asp-validation-for="Password"
+                          class="text-danger"></span>
+
                 </div>
 
                 <button type="submit" class="login-button">
@@ -75,10 +87,12 @@
             </form>
 
             <div class="login-footer">
+
                 <p>
                     For assistance, please contact your
                     system administrator.
                 </p>
+
             </div>
 
         </div>
