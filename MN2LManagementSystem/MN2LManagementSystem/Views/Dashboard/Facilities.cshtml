@@ -1,7 +1,175 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@model IEnumerable<MN2LManagementSystem.Models.FacilityRequest>
 
-    <h1>Facilities Dashboard</h1>
+@{
+    ViewData["Title"] = "Facilities Dashboard";
 }
+
+<h1>Facilities Dashboard</h1>
+
+<p>
+    Welcome to the Facilities Management Module.
+    Manage, assign and monitor facilities requests.
+</p>
+
+<hr />
+
+<!-- DASHBOARD SUMMARY -->
+
+<div class="row">
+
+    <div class="col-md">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5>Total Requests</h5>
+                <h2>@ViewBag.TotalRequests</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5>Received</h5>
+                <h2>@ViewBag.Received</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5>Assigned</h5>
+                <h2>@ViewBag.Assigned</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5>In Progress</h5>
+                <h2>@ViewBag.InProgress</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5>Completed</h5>
+                <h2>@ViewBag.Completed</h2>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<hr />
+
+<!-- FACILITIES MANAGEMENT NAVIGATION -->
+
+<h3>Facilities Management</h3>
+
+<a asp-controller="Facilities"
+   asp-action="ManageRequests"
+   class="btn btn-primary mb-2">
+    Manage Requests
+</a>
+
+<a asp-controller="Facilities"
+   asp-action="MaintenanceRecords"
+   class="btn btn-secondary mb-2">
+    Maintenance Records
+</a>
+
+<hr />
+
+<!-- RECENT REQUESTS -->
+
+<h3>Recent Requests</h3>
+
+<div class="table-responsive">
+
+    <table class="table table-bordered">
+
+        <thead>
+            <tr>
+                <th>Reference Number</th>
+                <th>Request</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var request in Model)
+                {
+                    <tr>
+
+                        <td>@request.ReferenceNumber</td>
+
+                        <td>@request.Title</td>
+
+                        <td>@request.Location</td>
+
+                        <td>
+
+                            @if (request.Status == "Completed")
+                            {
+                                <span class="badge bg-success">
+                                    Completed
+                                </span>
+                            }
+                            else if (request.Status == "In Progress")
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    In Progress
+                                </span>
+                            }
+                            else if (request.Status == "Assigned")
+                            {
+                                <span class="badge bg-primary">
+                                    Assigned
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">
+                                    @request.Status
+                                </span>
+                            }
+
+                        </td>
+
+                        <td>
+
+                            <a asp-controller="Facilities"
+                               asp-action="RequestDetails"
+                               asp-route-id="@request.Id"
+                               class="btn btn-outline-primary btn-sm">
+                                View Details
+                            </a>
+
+                        </td>
+
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5">
+                        No requests loaded.
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+
+</div>
