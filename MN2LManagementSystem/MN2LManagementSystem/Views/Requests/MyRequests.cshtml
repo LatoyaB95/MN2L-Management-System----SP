@@ -1,5 +1,456 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@{
+    ViewData["Title"] = "My Requests";
+    Layout = "_Layout";
 }
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="dashboard-sidebar">
+
+        <h3>Staff Portal</h3>
+
+        <nav class="sidebar-links">
+
+            <a asp-controller="Dashboard"
+               asp-action="Requester">
+                Dashboard
+            </a>
+
+            <a asp-controller="Requests"
+               asp-action="Create">
+                New Request
+            </a>
+
+            <a asp-controller="Requests"
+               asp-action="MyRequests"
+               class="active">
+                My Requests
+            </a>
+
+            <a href="#">Notifications</a>
+
+            <a asp-controller="Account"
+               asp-action="Profile">
+                My Profile
+            </a>
+
+            <a asp-controller="Account"
+               asp-action="Login">
+                Logout
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <section class="dashboard-content">
+
+        <div class="page-heading">
+
+            <div class="dashboard-heading">
+
+                <h1>My Requests</h1>
+
+                <p>
+                    View and track the progress of your
+                    submitted facilities requests.
+                </p>
+
+            </div>
+
+            <a asp-controller="Requests"
+               asp-action="Create"
+               class="btn-primary">
+                + New Request
+            </a>
+
+        </div>
+
+        <!-- REQUEST SUMMARY CARDS -->
+
+        <div class="dashboard-stats">
+
+            <div class="stat-card stat-total">
+                <p>Total Requests</p>
+                <h2>12</h2>
+            </div>
+
+            <div class="stat-card stat-pending">
+                <p>Pending Requests</p>
+                <h2>3</h2>
+            </div>
+
+            <div class="stat-card stat-progress">
+                <p>In Progress</p>
+                <h2>2</h2>
+            </div>
+
+            <div class="stat-card stat-completed">
+                <p>Completed</p>
+                <h2>7</h2>
+            </div>
+
+        </div>
+
+        <!-- REQUEST HISTORY -->
+
+        <div class="dashboard-panel">
+
+            <h2>Request History</h2>
+
+            <!-- SEARCH AND FILTERS -->
+
+            <div class="request-filters">
+
+                <div class="form-group">
+
+                    <label for="searchRequest">
+                        Search Requests
+                    </label>
+
+                    <input type="search"
+                           id="searchRequest"
+                           class="form-control"
+                           placeholder="Search by ID or title..." />
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="categoryFilter">
+                        Category
+                    </label>
+
+                    <select id="categoryFilter"
+                            class="form-control">
+
+                        <option value="">All Categories</option>
+
+                        <option>Maintenance and Repairs</option>
+
+                        <option>Grounds Maintenance</option>
+
+                        <option>Cleaning and Sanitation</option>
+
+                        <option>Transportation</option>
+
+                        <option>Safety and Security Services</option>
+
+                        <option>Drinking Water</option>
+
+                        <option>Stationery and Office Supplies</option>
+
+                        <option>Tea and Refreshment Supplies</option>
+
+                        <option>Other Facilities Services</option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="statusFilter">
+                        Status
+                    </label>
+
+                    <select id="statusFilter"
+                            class="form-control">
+
+                        <option value="">All Statuses</option>
+                        <option>Pending</option>
+                        <option>In Progress</option>
+                        <option>Completed</option>
+
+                    </select>
+
+                </div>
+
+                <button type="button"
+                        id="clearFilters"
+                        class="btn-outline">
+                    Clear Filters
+                </button>
+
+            </div>
+
+            <!-- REQUEST TABLE -->
+
+            <div class="table-responsive">
+
+                <table class="dashboard-table"
+                       id="requestsTable">
+
+                    <thead>
+
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Request Title</th>
+                            <th>Category</th>
+                            <th>Date Submitted</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>REQ-001</td>
+                            <td>Drinking Water</td>
+                            <td>Drinking Water</td>
+                            <td>Dec 2, 2026</td>
+
+                            <td>
+                                <span class="request-priority normal">
+                                    Normal
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="request-status pending">
+                                    Pending
+                                </span>
+                            </td>
+
+                            <td>
+                                <a asp-controller="Requests"
+                                   asp-action="Details"
+                                   asp-route-id="1"
+                                   class="btn-view">
+                                    View Details
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        <tr>
+                            <td>REQ-002</td>
+                            <td>Air Conditioner Not Working</td>
+                            <td>Maintenance and Repairs</td>
+                            <td>Dec 1, 2026</td>
+
+                            <td>
+                                <span class="request-priority high">
+                                    High
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="request-status in-progress">
+                                    In Progress
+                                </span>
+                            </td>
+
+                            <td>
+                                <a asp-controller="Requests"
+                                   asp-action="Details"
+                                   asp-route-id="2"
+                                   class="btn-view">
+                                    View Details
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        <tr>
+                            <td>REQ-003</td>
+                            <td>Printing Paper</td>
+                            <td>Stationery and Office Supplies</td>
+                            <td>Nov 30, 2026</td>
+
+                            <td>
+                                <span class="request-priority normal">
+                                    Normal
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="request-status completed">
+                                    Completed
+                                </span>
+                            </td>
+
+                            <td>
+                                <a asp-controller="Requests"
+                                   asp-action="Details"
+                                   asp-route-id="3"
+                                   class="btn-view">
+                                    View Details
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        <tr>
+                            <td>REQ-004</td>
+                            <td>Cleaning Supplies</td>
+                            <td>Cleaning and Sanitation</td>
+                            <td>Nov 28, 2026</td>
+
+                            <td>
+                                <span class="request-priority low">
+                                    Low
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="request-status completed">
+                                    Completed
+                                </span>
+                            </td>
+
+                            <td>
+                                <a asp-controller="Requests"
+                                   asp-action="Details"
+                                   asp-route-id="4"
+                                   class="btn-view">
+                                    View Details
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        <tr>
+                            <td>REQ-005</td>
+                            <td>Tea Supplies</td>
+                            <td>Tea and Refreshment Supplies</td>
+                            <td>Nov 27, 2026</td>
+
+                            <td>
+                                <span class="request-priority normal">
+                                    Normal
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="request-status pending">
+                                    Pending
+                                </span>
+                            </td>
+
+                            <td>
+                                <a asp-controller="Requests"
+                                   asp-action="Details"
+                                   asp-route-id="5"
+                                   class="btn-view">
+                                    View Details
+                                </a>
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div id="noRequests"
+                 class="empty-state"
+                 hidden>
+
+                <h3>No requests found</h3>
+
+                <p>
+                    Try changing your search or filter options.
+                </p>
+
+            </div>
+
+            <div class="table-footer">
+
+                <p id="requestCount"
+                   aria-live="polite">
+                    Showing 5 sample requests
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+
+    const searchInput = document.getElementById("searchRequest");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const statusFilter = document.getElementById("statusFilter");
+    const clearButton = document.getElementById("clearFilters");
+
+    const rows = document.querySelectorAll("#requestsTable tbody tr");
+
+    function filterRequests() {
+
+        const searchValue = searchInput.value.toLowerCase().trim();
+        const categoryValue = categoryFilter.value;
+        const statusValue = statusFilter.value;
+
+        let visibleCount = 0;
+
+        rows.forEach(function(row) {
+
+            const requestId = row.cells[0].textContent.toLowerCase();
+            const requestTitle = row.cells[1].textContent.toLowerCase();
+            const category = row.cells[2].textContent.trim();
+            const status = row.cells[5].textContent.trim();
+
+            const matchesSearch =
+                requestId.includes(searchValue) ||
+                requestTitle.includes(searchValue);
+
+            const matchesCategory =
+                categoryValue === "" ||
+                category === categoryValue;
+
+            const matchesStatus =
+                statusValue === "" ||
+                status === statusValue;
+
+            if (matchesSearch && matchesCategory && matchesStatus) {
+
+                row.style.display = "";
+                visibleCount++;
+
+            } else {
+
+                row.style.display = "none";
+
+            }
+
+        });
+
+        document.getElementById("requestCount").textContent =
+            "Showing " + visibleCount + " of " + rows.length + " sample requests";
+
+        document.getElementById("noRequests").hidden =
+            visibleCount !== 0;
+
+    }
+
+    searchInput.addEventListener("input", filterRequests);
+
+    categoryFilter.addEventListener("change", filterRequests);
+
+    statusFilter.addEventListener("change", filterRequests);
+
+    clearButton.addEventListener("click", function() {
+
+        searchInput.value = "";
+        categoryFilter.value = "";
+        statusFilter.value = "";
+
+        filterRequests();
+
+    });
+
+</script>
+

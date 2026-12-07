@@ -1,17 +1,17 @@
 ﻿using System.Linq;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MN2LManagementSystem.Controllers
 {
     public class DashboardController : Controller
     {
-        // Requester Dashboard
+        [Authorize(Roles = "Requester")]
         public IActionResult Requester()
         {
             return View();
         }
-
-        // Facilities Management Dashboard
+        [Authorize(Roles = "Facilities")]
         public IActionResult Facilities()
         {
             var requests = FacilitiesController.GetRequests();
@@ -39,8 +39,7 @@ namespace MN2LManagementSystem.Controllers
 
             return View(recentRequests);
         }
-
-        // Administrator Dashboard
+        [Authorize(Roles = "Admin")]
         public IActionResult Admin()
         {
             return View();
