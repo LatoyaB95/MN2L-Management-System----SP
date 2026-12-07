@@ -8,7 +8,8 @@
 
 <p>
     Welcome to the Facilities Management Module.
-    Manage, assign and monitor facilities requests.
+    Manage, assign and monitor facilities requests
+    and access inventory resources.
 </p>
 
 <hr />
@@ -66,21 +67,56 @@
 
 <hr />
 
-<!-- FACILITIES MANAGEMENT NAVIGATION -->
+<!-- MANAGEMENT MODULES -->
 
-<h3>Facilities Management</h3>
+<div class="row">
 
-<a asp-controller="Facilities"
-   asp-action="ManageRequests"
-   class="btn btn-primary mb-2">
-    Manage Requests
-</a>
+    <!-- FACILITIES MANAGEMENT -->
 
-<a asp-controller="Facilities"
-   asp-action="MaintenanceRecords"
-   class="btn btn-secondary mb-2">
-    Maintenance Records
-</a>
+    <div class="col-md-6">
+
+        <h3>Facilities Management</h3>
+
+        <p>
+            Manage incoming facilities requests,
+            assign personnel, update request statuses
+            and review maintenance records.
+        </p>
+
+        <a asp-controller="Facilities"
+           asp-action="ManageRequests"
+           class="btn btn-primary mb-2">
+            Manage Requests
+        </a>
+
+        <a asp-controller="Facilities"
+           asp-action="MaintenanceRecords"
+           class="btn btn-secondary mb-2">
+            Maintenance Records
+        </a>
+
+    </div>
+
+    <!-- INVENTORY MANAGEMENT -->
+
+    <div class="col-md-6">
+
+        <h3>Inventory Management</h3>
+
+        <p>
+            Access inventory resources, view available
+            supplies and monitor stock levels.
+        </p>
+
+        <a asp-controller="Inventory"
+           asp-action="Index"
+           class="btn btn-primary mb-2">
+            Access Inventory
+        </a>
+
+    </div>
+
+</div>
 
 <hr />
 
