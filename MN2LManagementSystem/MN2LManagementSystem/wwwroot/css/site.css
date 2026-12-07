@@ -2287,6 +2287,14 @@ p {
         background-color: rgba(255, 255, 255, 0.1);
         color: #FFFFFF;
     }
+.success-message {
+    background-color: #E8F5E9;
+    color: #256029;
+    border: 1px solid #B7DFB9;
+    border-radius: 6px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
 
 
 
