@@ -171,10 +171,91 @@ namespace MN2LManagementSystem.Controllers
         }
 
         // Display profile page
+        // Display the logged-in user's profile
         [Authorize]
         public IActionResult Profile()
         {
-            return View();
+            string userID =
+                User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+
+            ProfileViewModel model =
+                new ProfileViewModel();
+
+            using (MySqlConnection connection =
+                _dataSource.CreateConnection())
+            {
+                connection.Open();
+
+                string query = @"SELECT u.StaffID,
+                         u.FirstName,
+                         u.LastName,
+                         u.Email,
+                         u.PhoneNumber,
+                         u.JobTitle,
+                         u.IsActive,
+                         u.DateCreated,
+                         d.DepartmentName,
+                         r.RoleName
+                         FROM users u
+                         INNER JOIN departments d
+                         ON u.DepartmentID = d.DepartmentID
+                         INNER JOIN roles r
+                         ON u.RoleID = r.RoleID
+                         WHERE u.UserID = @UserID";
+
+                using (MySqlCommand command =
+                    new MySqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue(
+                        "@UserID", userID);
+
+                    using (MySqlDataReader reader =
+                        command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            model.StaffID =
+                                reader["StaffID"].ToString() ?? "";
+
+                            model.FirstName =
+                                reader["FirstName"].ToString() ?? "";
+
+                            model.LastName =
+                                reader["LastName"].ToString() ?? "";
+
+                            model.FullName =
+                                model.FirstName + " " + model.LastName;
+
+                            model.Email =
+                                reader["Email"].ToString() ?? "";
+
+                            model.PhoneNumber =
+                                reader["PhoneNumber"].ToString() ?? "";
+
+                            model.JobTitle =
+                                reader["JobTitle"].ToString() ?? "";
+
+                            model.DepartmentName =
+                                reader["DepartmentName"].ToString() ?? "";
+
+                            model.RoleName =
+                                reader["RoleName"].ToString() ?? "";
+
+                            model.IsActive =
+                                Convert.ToBoolean(reader["IsActive"]);
+
+                            model.DateCreated =
+                                Convert.ToDateTime(reader["DateCreated"]);
+                        }
+                        else
+                        {
+                            return NotFound();
+                        }
+                    }
+                }
+            }
+
+            return View(model);
         }
 
         // Log out user

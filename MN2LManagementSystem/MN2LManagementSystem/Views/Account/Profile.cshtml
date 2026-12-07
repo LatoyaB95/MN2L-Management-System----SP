@@ -1,4 +1,6 @@
-﻿@{
+﻿@model MN2LManagementSystem.Models.ProfileViewModel
+
+@{
     ViewData["Title"] = "My Profile";
     Layout = "_Layout";
 }
@@ -9,24 +11,57 @@
 
     <aside class="dashboard-sidebar">
 
-        <h3>Staff Portal</h3>
+        @if (User.IsInRole("Admin"))
+        {
+            <h3>Admin Portal</h3>
+        }
+        else if (User.IsInRole("Facilities"))
+        {
+            <h3>Facilities Portal</h3>
+        }
+        else
+        {
+            <h3>Staff Portal</h3>
+        }
 
         <nav class="sidebar-links">
 
-            <a asp-controller="Dashboard"
-               asp-action="Requester">
-                Dashboard
-            </a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-controller="Dashboard"
+                   asp-action="Admin">
+                    Dashboard
+                </a>
+            }
+            else if (User.IsInRole("Facilities"))
+            {
+                <a asp-controller="Dashboard"
+                   asp-action="Facilities">
+                    Dashboard
+                </a>
 
-            <a asp-controller="Requests"
-               asp-action="Create">
-                New Request
-            </a>
+                <a asp-controller="Inventory"
+                   asp-action="Index">
+                    Inventory Management
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Dashboard"
+                   asp-action="Requester">
+                    Dashboard
+                </a>
 
-            <a asp-controller="Requests"
-               asp-action="MyRequests">
-                My Requests
-            </a>
+                <a asp-controller="Requests"
+                   asp-action="Create">
+                    New Request
+                </a>
+
+                <a asp-controller="Requests"
+                   asp-action="MyRequests">
+                    My Requests
+                </a>
+            }
 
             <a href="#">Notifications</a>
 
@@ -36,10 +71,16 @@
                 My Profile
             </a>
 
-            <a asp-controller="Account"
-               asp-action="Login">
-                Logout
-            </a>
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                <button type="submit"
+                        class="logout-button">
+                    Logout
+                </button>
+
+            </form>
 
         </nav>
 
@@ -54,8 +95,8 @@
             <h1>My Profile</h1>
 
             <p>
-                View your personal information and
-                manage your account.
+                View your personal, employment and
+                account information.
             </p>
 
         </div>
@@ -84,13 +125,24 @@
 
             <div class="profile-summary">
 
-                <h2>Staff Member</h2>
+                <h2>@Model.FullName</h2>
 
-                <p>Library Department</p>
+                <p>@Model.JobTitle</p>
 
-                <span class="request-status completed">
-                    Active Account
-                </span>
+                <p>@Model.DepartmentName Department</p>
+
+                @if (Model.IsActive)
+                {
+                    <span class="request-status completed">
+                        Active Account
+                    </span>
+                }
+                else
+                {
+                    <span class="request-status rejected">
+                        Inactive Account
+                    </span>
+                }
 
             </div>
 
@@ -111,7 +163,7 @@
                     <input type="text"
                            id="FirstName"
                            class="form-control"
-                           value="Sample"
+                           value="@Model.FirstName"
                            readonly />
 
                 </div>
@@ -123,7 +175,7 @@
                     <input type="text"
                            id="LastName"
                            class="form-control"
-                           value="Staff"
+                           value="@Model.LastName"
                            readonly />
 
                 </div>
@@ -135,7 +187,7 @@
                     <input type="email"
                            id="Email"
                            class="form-control"
-                           value="staff@example.com"
+                           value="@Model.Email"
                            readonly />
 
                 </div>
@@ -147,7 +199,7 @@
                     <input type="tel"
                            id="Phone"
                            class="form-control"
-                           value="876-000-0000"
+                           value="@(string.IsNullOrWhiteSpace(Model.PhoneNumber) ? "Not provided" : Model.PhoneNumber)"
                            readonly />
 
                 </div>
@@ -171,7 +223,7 @@
                     <input type="text"
                            id="StaffId"
                            class="form-control"
-                           value="STF-001"
+                           value="@Model.StaffID"
                            readonly />
 
                 </div>
@@ -183,7 +235,7 @@
                     <input type="text"
                            id="Department"
                            class="form-control"
-                           value="Library"
+                           value="@Model.DepartmentName"
                            readonly />
 
                 </div>
@@ -195,7 +247,7 @@
                     <input type="text"
                            id="JobTitle"
                            class="form-control"
-                           value="Library Assistant"
+                           value="@Model.JobTitle"
                            readonly />
 
                 </div>
@@ -207,7 +259,7 @@
                     <input type="text"
                            id="Role"
                            class="form-control"
-                           value="Requester"
+                           value="@Model.RoleName"
                            readonly />
 
                 </div>
@@ -228,6 +280,46 @@
 
         </div>
 
+        <!-- ACCOUNT INFORMATION -->
+
+        <div class="dashboard-panel profile-panel">
+
+            <h2>Account Information</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label for="AccountStatus">
+                        Account Status
+                    </label>
+
+                    <input type="text"
+                           id="AccountStatus"
+                           class="form-control"
+                           value="@(Model.IsActive ? "Active" : "Inactive")"
+                           readonly />
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="DateCreated">
+                        Account Created
+                    </label>
+
+                    <input type="text"
+                           id="DateCreated"
+                           class="form-control"
+                           value="@Model.DateCreated.ToString("MMMM d, yyyy")"
+                           readonly />
+
+                </div>
+
+            </div>
+
+        </div>
+
         <!-- ACCOUNT SECURITY -->
 
         <div class="dashboard-panel">
@@ -238,119 +330,15 @@
 
                 <div>
 
-                    <h3>Password</h3>
+                    <h3>Password Assistance</h3>
 
                     <p>
-                        Manage your password to keep
-                        your account secure.
+                        If you need to change or reset your
+                        password, please contact the system
+                        administrator for assistance.
                     </p>
 
                 </div>
-
-                <button type="button"
-                        id="changePasswordButton"
-                        class="btn-outline"
-                        aria-expanded="false"
-                        aria-controls="passwordSection">
-
-                    Change Password
-
-                </button>
-
-            </div>
-
-            <!-- CHANGE PASSWORD FORM -->
-
-            <div id="passwordSection"
-                 class="password-section"
-                 hidden>
-
-                <form id="passwordForm">
-
-                    <div class="form-group">
-
-                        <label for="CurrentPassword">
-
-                            Current Password
-                            <span class="required-star">*</span>
-
-                        </label>
-
-                        <input type="password"
-                               id="CurrentPassword"
-                               class="form-control"
-                               autocomplete="current-password"
-                               placeholder="Enter current password"
-                               required />
-
-                    </div>
-
-                    <div class="form-group">
-
-                        <label for="NewPassword">
-
-                            New Password
-                            <span class="required-star">*</span>
-
-                        </label>
-
-                        <input type="password"
-                               id="NewPassword"
-                               class="form-control"
-                               autocomplete="new-password"
-                               placeholder="Enter new password"
-                               minlength="8"
-                               required />
-
-                        <small class="password-hint">
-
-                            Password must contain at least
-                            8 characters for this preview.
-
-                        </small>
-
-                    </div>
-
-                    <div class="form-group">
-
-                        <label for="ConfirmPassword">
-
-                            Confirm New Password
-                            <span class="required-star">*</span>
-
-                        </label>
-
-                        <input type="password"
-                               id="ConfirmPassword"
-                               class="form-control"
-                               autocomplete="new-password"
-                               placeholder="Confirm new password"
-                               required />
-
-                    </div>
-
-                    <p id="passwordMessage"
-                       class="password-message"
-                       role="status"
-                       hidden>
-                    </p>
-
-                    <div class="form-actions">
-
-                        <button type="button"
-                                id="cancelPassword"
-                                class="btn-outline">
-                            Cancel
-                        </button>
-
-                        <button type="submit"
-                                class="btn-primary">
-                            Update Password
-                        </button>
-
-                    </div>
-
-                </form>
 
             </div>
 
@@ -359,74 +347,3 @@
     </section>
 
 </div>
-
-<script>
-
-    const changePasswordButton =
-        document.getElementById("changePasswordButton");
-
-    const passwordSection =
-        document.getElementById("passwordSection");
-
-    const passwordForm =
-        document.getElementById("passwordForm");
-
-    const passwordMessage =
-        document.getElementById("passwordMessage");
-
-    changePasswordButton.addEventListener("click", function() {
-
-        passwordSection.hidden = !passwordSection.hidden;
-
-        changePasswordButton.setAttribute(
-            "aria-expanded", String(!passwordSection.hidden));
-
-    });
-
-    document.getElementById("cancelPassword")
-        .addEventListener("click", function() {
-
-            passwordSection.hidden = true;
-
-            passwordForm.reset();
-
-            passwordMessage.hidden = true;
-
-            changePasswordButton.setAttribute(
-                "aria-expanded", "false");
-
-        });
-
-    passwordForm.addEventListener("submit", function(event) {
-
-        event.preventDefault();
-
-        const newPassword =
-            document.getElementById("NewPassword").value;
-
-        const confirmPassword =
-            document.getElementById("ConfirmPassword").value;
-
-        passwordMessage.hidden = false;
-
-        if (newPassword !== confirmPassword) {
-
-            passwordMessage.textContent =
-                "The new passwords do not match.";
-
-            passwordMessage.style.color = "#DC2626";
-
-        } else {
-
-            passwordMessage.textContent =
-                "Design preview only. Your password has not been changed.";
-
-            passwordMessage.style.color = "#164E83";
-
-            passwordForm.reset();
-
-        }
-
-    });
-
-</script>
