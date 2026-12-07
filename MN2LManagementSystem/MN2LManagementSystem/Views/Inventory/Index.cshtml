@@ -1,10 +1,12 @@
-﻿@{
+﻿@model IEnumerable<MN2LManagementSystem.Models.Inventory>
+
+@{
     ViewData["Title"] = "Inventory Dashboard";
 }
 
 <div class="container-fluid mt-4">
 
-    <h2 class="mb-2">Inventory Dashboard</h2>
+    <h2 class="mb-2">Inventory</h2>
     <p class="text-muted">
         Monitor and manage college supplies and resources.
     </p>
@@ -46,6 +48,68 @@
 
     </div>
 
+    <!-- Low Stock Notifications -->
+    @{
+        var lowStockItems = Model
+            .Where(item => item.Quantity <= item.MinimumStockLevel)
+            .ToList();
+    }
+
+    <a asp-controller="Inventory"
+       asp-action="Reports"
+       asp-route-reportType="LowStock"
+       class="text-decoration-none">
+
+        <div class="card shadow-sm border-0 mt-4 p-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <h5 class="mb-0 text-dark">
+                    <i class="bi bi-bell"></i>
+                    Low Stock Notifications
+                </h5>
+
+                <span class="badge bg-danger">
+                    @lowStockItems.Count Alerts
+                </span>
+
+            </div>
+
+            @if (lowStockItems.Any())
+            {
+                foreach (var item in lowStockItems)
+                {
+                    if (item.Quantity == 0)
+                    {
+                        <div class="alert alert-danger mb-2">
+                            <strong>@item.ItemName:</strong>
+                            Out of stock! Available quantity: @item.Quantity.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning mb-2">
+                            <strong>@item.ItemName:</strong>
+                            Low stock! Available quantity: @item.Quantity.
+                        </div>
+                    }
+                }
+            }
+            else
+            {
+                <div class="alert alert-success mb-0">
+                    All inventory items have sufficient stock.
+                </div>
+            }
+
+            <small class="text-primary mt-3">
+                Click to view Low Stock Report →
+            </small>
+
+        </div>
+
+    </a>
+
     <!-- Quick Actions -->
     <div class="card shadow-sm border-0 mt-4 p-4">
 
@@ -53,17 +117,43 @@
 
         <a asp-controller="Inventory"
            asp-action="Create"
-           class="btn btn-primary me-2">
-            + Add New Item
+           class="btn btn-primary">
+             Add New Item
         </a>
 
         <a asp-controller="Inventory"
-           asp-action="Index"
-           class="btn btn-outline-secondary">
+           asp-action="ViewInventory"
+           class="btn btn-outline-primary">
             View Inventory
         </a>
 
+        <a asp-controller="Inventory"
+           asp-action="StockMovement"
+           class="btn btn-primary">
+            Stock Movement
+        </a>
+
+        <a asp-controller="Inventory"
+           asp-action="Edit"
+           class="btn btn-outline-primary">
+           Update Inventory
+       </a>
+
+        <a asp-controller="Inventory"
+           asp-action="Reports"
+           class="btn btn-primary">
+            Reports
+        </a>
+
+        <!----<a asp-controller="Inventory"
+           asp-action="LowStock"
+           class="btn btn-outline-primary">
+            Low Stock Alerts
+        </a>-->
+           
     </div>
+
+    
 
     <!-- Recent Stock Movement -->
     <div class="card shadow-sm border-0 mt-4 p-4">

@@ -1,0 +1,68 @@
+﻿@{
+    ViewData["Title"] = "Low Stock Alerts";
+}
+
+<div class="container mt-4">
+
+    <h2>Low Stock Alerts</h2>
+
+    <p class="text-muted">
+        Monitor inventory items that are running low or are out of stock.
+    </p>
+
+    <div class="row mt-4">
+
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm p-3">
+                <h5>Low Stock Items</h5>
+                <h2 class="text-warning">0</h2>
+                <p>Items that need replenishment.</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm p-3">
+                <h5>Out of Stock Items</h5>
+                <h2 class="text-danger">0</h2>
+                <p>Items that are currently unavailable.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm p-4 mt-3">
+
+        <h5>Items Requiring Attention</h5>
+
+        <table class="table table-bordered table-striped mt-3">
+
+            <thead>
+                <tr>
+                    <th>Item Name</th>
+                    <th>Item Code</th>
+                    <th>Quantity Available</th>
+                    <th>Minimum Stock Level</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td colspan="5" class="text-center">
+                        No low stock items recorded yet.
+                    </td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <a asp-controller="Inventory"
+       asp-action="Index"
+       class="btn btn-secondary mt-3">
+        Back 
+    </a>
+
+</div>
+

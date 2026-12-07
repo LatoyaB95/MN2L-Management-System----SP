@@ -1,4 +1,4 @@
-﻿@model MN2LManagementSystem.Models.Inventory
+﻿@model MN2LManagementSystem.Models.InventoryTransaction
 @{
     ViewData["Title"] = "Stock Movement";
 }
@@ -11,33 +11,49 @@
     </p>
     <div class="card shadow-sm p-4 mt-4">
 
-        <form>
+        <form asp-controller="Inventory"
+              asp-action="StockMovement"
+              method="post">
+
+              @Html.AntiForgeryToken()
+
             <div class="mb-3">
-                <label class="form-label">Item Name</label>
-                <select class="form-select">
-                    <option value="">Select and inventory item</option>
-                </select>
+                <label asp-for="InventoryId" class="form-label">Item Name</label>
+                <select asp-for="InventoryId" class="form-select">
+                    <option value="">Select an inventory item</option>
+
+                    @foreach (var item in ViewBag.InventoryItems)
+                    {
+                        <option value="@item.Id">
+                            @item.ItemName (Available: @item.Quantity)
+                        </option>
+                    }
+                </select> 
+                <span asp-validation-for="InventoryId" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Transaction Type </label>
-                <select class="form-select">
+                <label asp-for="TransactionType" class="form-label">Transaction Type </label>
+                <select asp-for="TransactionType" class="form-select">
                     <option value="">Select transaction type </option>
                     <option value="Stock In">Stock In</option>
                     <option value="Stock Out">Stock Out</option>
                 </select>
+                <span asp-validation-for="TransactionType" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Quantity</label>
-                <input type="number" class="form-control" 
+                <label asp-for="Quantity" class="form-label">Quantity</label>
+                <input asp-for="Quantity" type="number" class="form-control"
                        placeholder="Enter quantity" />
-                
+                <span asp-validation-for="Quantity" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Transaction Date</label>
-                <input type="date" class="form-control"/>
+                <label asp-for="TransactionDate" class="form-label">Transaction Date</label>
+                <input asp-for="TransactionDate" type="date" class="form-control" />
+                <span asp-validation-for="TransactionDate" class="text-danger"></span>
+
             </div>
 
             <button type="submit" class="btn btn-primary">Record Transaction</button>
