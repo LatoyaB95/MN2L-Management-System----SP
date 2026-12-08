@@ -2,210 +2,307 @@
 
 @{
     ViewData["Title"] = "Facilities Dashboard";
+    Layout = "_Layout";
 }
 
-<h1>Facilities Dashboard</h1>
+<div class="dashboard-layout">
 
-<p>
-    Welcome to the Facilities Management Module.
-    Manage, assign and monitor facilities requests
-    and access inventory resources.
-</p>
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar">
 
-<hr />
+        <h3>Facilities Portal</h3>
 
-<!-- DASHBOARD SUMMARY -->
+        <nav class="sidebar-links">
 
-<div class="row">
+            <a asp-controller="Dashboard"
+               asp-action="Facilities"
+               class="active">
+                Dashboard
+            </a>
 
-    <div class="col-md">
-        <div class="card mb-3">
-            <div class="card-body">
-                <h5>Total Requests</h5>
+            <a asp-controller="Facilities"
+               asp-action="ManageRequests">
+                Manage Requests
+            </a>
+
+            <a asp-controller="Facilities"
+               asp-action="ManageRequests"
+               title="Select a request to view its details">
+                Request Details
+            </a>
+
+            <a asp-controller="Facilities"
+               asp-action="ManageRequests"
+               title="Select a request to assign">
+                Assign Request
+            </a>
+
+            <a asp-controller="Facilities"
+               asp-action="ManageRequests"
+               title="Select a request to update">
+                Update Request Status
+            </a>
+
+            <a asp-controller="Facilities"
+               asp-action="MaintenanceRecords">
+                Maintenance Records
+            </a>
+
+            <a asp-controller="Inventory"
+               asp-action="Index">
+                Inventory Management
+            </a>
+
+            <a asp-controller="Account"
+               asp-action="Profile">
+                My Profile
+            </a>
+
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                <button type="submit" class="logout-button">
+                    Logout
+                </button>
+
+            </form>
+
+        </nav>
+
+    </aside>
+
+    <!-- MAIN DASHBOARD CONTENT -->
+    <section class="dashboard-content">
+
+        <!-- DASHBOARD HEADING -->
+        <div class="dashboard-heading">
+
+            <h1>Welcome, Facilities Officer!</h1>
+
+            <p>
+                Manage, assign and monitor facilities requests
+                and access inventory resources.
+            </p>
+
+        </div>
+
+        <!-- DASHBOARD SUMMARY CARDS -->
+        <div class="dashboard-stats">
+
+            <!-- TOTAL REQUESTS -->
+            <div class="stat-card stat-total">
+
+                <p>Total Requests</p>
+
                 <h2>@ViewBag.TotalRequests</h2>
-            </div>
-        </div>
-    </div>
 
-    <div class="col-md">
-        <div class="card mb-3">
-            <div class="card-body">
-                <h5>Received</h5>
+            </div>
+
+            <!-- RECEIVED REQUESTS -->
+            <div class="stat-card stat-pending">
+
+                <p>Received</p>
+
                 <h2>@ViewBag.Received</h2>
-            </div>
-        </div>
-    </div>
 
-    <div class="col-md">
-        <div class="card mb-3">
-            <div class="card-body">
-                <h5>Assigned</h5>
+            </div>
+
+            <!-- ASSIGNED REQUESTS -->
+            <div class="stat-card stat-total">
+
+                <p>Assigned</p>
+
                 <h2>@ViewBag.Assigned</h2>
-            </div>
-        </div>
-    </div>
 
-    <div class="col-md">
-        <div class="card mb-3">
-            <div class="card-body">
-                <h5>In Progress</h5>
+            </div>
+
+            <!-- IN PROGRESS REQUESTS -->
+            <div class="stat-card stat-progress">
+
+                <p>In Progress</p>
+
                 <h2>@ViewBag.InProgress</h2>
-            </div>
-        </div>
-    </div>
 
-    <div class="col-md">
-        <div class="card mb-3">
-            <div class="card-body">
-                <h5>Completed</h5>
+            </div>
+
+            <!-- COMPLETED REQUESTS -->
+            <div class="stat-card stat-completed">
+
+                <p>Completed</p>
+
                 <h2>@ViewBag.Completed</h2>
+
             </div>
+
         </div>
-    </div>
 
-</div>
+        <!-- FACILITIES MANAGEMENT -->
+        <div class="dashboard-panel">
 
-<hr />
+            <h2>Facilities Management</h2>
 
-<!-- MANAGEMENT MODULES -->
+            <p>
+                Manage incoming facilities requests,
+                assign personnel, update request statuses
+                and review maintenance records.
+            </p>
 
-<div class="row">
+            <div class="quick-actions">
 
-    <!-- FACILITIES MANAGEMENT -->
+                <a asp-controller="Facilities"
+                   asp-action="ManageRequests"
+                   class="btn-primary">
+                    Manage Requests
+                </a>
 
-    <div class="col-md-6">
+                <a asp-controller="Facilities"
+                   asp-action="MaintenanceRecords"
+                   class="btn-outline">
+                    Maintenance Records
+                </a>
 
-        <h3>Facilities Management</h3>
+            </div>
 
-        <p>
-            Manage incoming facilities requests,
-            assign personnel, update request statuses
-            and review maintenance records.
-        </p>
+        </div>
 
-        <a asp-controller="Facilities"
-           asp-action="ManageRequests"
-           class="btn btn-primary mb-2">
-            Manage Requests
-        </a>
+        <!-- INVENTORY MANAGEMENT -->
+        <div class="dashboard-panel">
 
-        <a asp-controller="Facilities"
-           asp-action="MaintenanceRecords"
-           class="btn btn-secondary mb-2">
-            Maintenance Records
-        </a>
+            <h2>Inventory Management</h2>
 
-    </div>
+            <p>
+                Access inventory resources, view available
+                supplies and monitor stock levels.
+            </p>
 
-    <!-- INVENTORY MANAGEMENT -->
+            <div class="quick-actions">
 
-    <div class="col-md-6">
+                <a asp-controller="Inventory"
+                   asp-action="Index"
+                   class="btn-primary">
+                    Access Inventory
+                </a>
 
-        <h3>Inventory Management</h3>
+            </div>
 
-        <p>
-            Access inventory resources, view available
-            supplies and monitor stock levels.
-        </p>
+        </div>
 
-        <a asp-controller="Inventory"
-           asp-action="Index"
-           class="btn btn-primary mb-2">
-            Access Inventory
-        </a>
+        <!-- RECENT REQUESTS -->
+        <div class="dashboard-panel">
 
-    </div>
+            <h2>Recent Requests</h2>
 
-</div>
+            <div class="table-responsive">
 
-<hr />
+                <table class="dashboard-table">
 
-<!-- RECENT REQUESTS -->
+                    <thead>
 
-<h3>Recent Requests</h3>
+                        <tr>
 
-<div class="table-responsive">
+                            <th>Reference Number</th>
 
-    <table class="table table-bordered">
+                            <th>Request</th>
 
-        <thead>
-            <tr>
-                <th>Reference Number</th>
-                <th>Request</th>
-                <th>Location</th>
-                <th>Status</th>
-                <th>Action</th>
-            </tr>
-        </thead>
+                            <th>Location</th>
 
-        <tbody>
+                            <th>Status</th>
 
-            @if (Model != null && Model.Any())
-            {
-                @foreach (var request in Model)
-                {
-                    <tr>
+                            <th>Action</th>
 
-                        <td>@request.ReferenceNumber</td>
+                        </tr>
 
-                        <td>@request.Title</td>
+                    </thead>
 
-                        <td>@request.Location</td>
+                    <tbody>
 
-                        <td>
-
-                            @if (request.Status == "Completed")
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var request in Model)
                             {
-                                <span class="badge bg-success">
-                                    Completed
-                                </span>
+                                <tr>
+
+                                    <td>
+                                        @request.ReferenceNumber
+                                    </td>
+
+                                    <td>
+                                        @request.Title
+                                    </td>
+
+                                    <td>
+                                        @request.Location
+                                    </td>
+
+                                    <td>
+
+                                        @if (request.Status == "Completed")
+                                        {
+                                            <span class="request-status completed">
+                                                Completed
+                                            </span>
+                                        }
+                                        else if (request.Status == "In Progress")
+                                        {
+                                            <span class="request-status in-progress">
+                                                In Progress
+                                            </span>
+                                        }
+                                        else if (request.Status == "Assigned")
+                                        {
+                                            <span class="badge bg-primary">
+                                                Assigned
+                                            </span>
+                                        }
+                                        else if (request.Status == "Received")
+                                        {
+                                            <span class="request-status pending">
+                                                Received
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                @request.Status
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+
+                                        <a asp-controller="Facilities"
+                                           asp-action="RequestDetails"
+                                           asp-route-id="@request.Id"
+                                           class="btn-outline">
+                                            View Details
+                                        </a>
+
+                                    </td>
+
+                                </tr>
                             }
-                            else if (request.Status == "In Progress")
-                            {
-                                <span class="badge bg-warning text-dark">
-                                    In Progress
-                                </span>
-                            }
-                            else if (request.Status == "Assigned")
-                            {
-                                <span class="badge bg-primary">
-                                    Assigned
-                                </span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary">
-                                    @request.Status
-                                </span>
-                            }
+                        }
+                        else
+                        {
+                            <tr>
 
-                        </td>
+                                <td colspan="5">
+                                    No requests loaded.
+                                </td>
 
-                        <td>
+                            </tr>
+                        }
 
-                            <a asp-controller="Facilities"
-                               asp-action="RequestDetails"
-                               asp-route-id="@request.Id"
-                               class="btn btn-outline-primary btn-sm">
-                                View Details
-                            </a>
+                    </tbody>
 
-                        </td>
+                </table>
 
-                    </tr>
-                }
-            }
-            else
-            {
-                <tr>
-                    <td colspan="5">
-                        No requests loaded.
-                    </td>
-                </tr>
-            }
+            </div>
 
-        </tbody>
+        </div>
 
-    </table>
+    </section>
 
 </div>
