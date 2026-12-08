@@ -1,6 +1,11 @@
-﻿@{
+﻿@model MN2LManagementSystem.Models.RequestDetailsViewModel
+
+@{
     ViewData["Title"] = "Request Details";
     Layout = "_Layout";
+
+    bool normalProgress =
+        Model.StatusID >= 1 && Model.StatusID <= 4;
 }
 
 <div class="dashboard-layout">
@@ -36,10 +41,16 @@
                 My Profile
             </a>
 
-            <a asp-controller="Account"
-               asp-action="Login">
-                Logout
-            </a>
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                <button type="submit"
+                        class="logout-button">
+                    Logout
+                </button>
+
+            </form>
 
         </nav>
 
@@ -74,15 +85,15 @@
                 <div>
 
                     <p class="request-reference">
-                        REQ-002
+                        REQ-@Model.RequestID.ToString("D3")
                     </p>
 
-                    <h2>Air Conditioner Not Working</h2>
+                    <h2>@Model.RequestTitle</h2>
 
                 </div>
 
-                <span class="request-status in-progress">
-                    In Progress
+                <span class="request-status @Model.StatusName.ToLower().Replace(" ", "-")">
+                    @Model.StatusName
                 </span>
 
             </div>
@@ -91,27 +102,29 @@
 
                 <div class="detail-item">
                     <span class="detail-label">Requested By</span>
-                    <p>Staff Member</p>
+                    <p>@Model.RequesterName</p>
                 </div>
 
                 <div class="detail-item">
                     <span class="detail-label">Department</span>
-                    <p>Library</p>
+                    <p>@Model.DepartmentName</p>
                 </div>
 
                 <div class="detail-item">
                     <span class="detail-label">Request Category</span>
-                    <p>Maintenance and Repairs</p>
+                    <p>@Model.CategoryName</p>
                 </div>
 
                 <div class="detail-item">
                     <span class="detail-label">Location / Room</span>
-                    <p>Library</p>
+                    <p>@Model.Location</p>
                 </div>
 
                 <div class="detail-item">
                     <span class="detail-label">Date Submitted</span>
-                    <p>December 1, 2026</p>
+                    <p>
+                        @Model.DateSubmitted.ToString("MMMM d, yyyy")
+                    </p>
                 </div>
 
                 <div class="detail-item">
@@ -119,8 +132,8 @@
                     <span class="detail-label">Priority Level</span>
 
                     <p>
-                        <span class="request-priority high">
-                            High
+                        <span class="request-priority @Model.PriorityName.ToLower()">
+                            @Model.PriorityName
                         </span>
                     </p>
 
@@ -128,12 +141,14 @@
 
                 <div class="detail-item">
                     <span class="detail-label">Assigned To</span>
-                    <p>Maintenance Manager</p>
+                    <p>@Model.AssignedTo</p>
                 </div>
 
                 <div class="detail-item">
                     <span class="detail-label">Last Updated</span>
-                    <p>December 2, 2026</p>
+                    <p>
+                        @Model.LastUpdated.ToString("MMMM d, yyyy")
+                    </p>
                 </div>
 
             </div>
@@ -144,25 +159,7 @@
 
                 <h3>Request Description</h3>
 
-                <p>
-                    The air conditioning unit in the library is not
-                    cooling properly. Assistance is required to
-                    inspect and repair the unit.
-                </p>
-
-            </div>
-
-            <!-- SUPPORTING ATTACHMENT -->
-
-            <div class="detail-section">
-
-                <h3>Supporting Attachment</h3>
-
-                <div class="attachment-box">
-
-                    <p>No attachment provided.</p>
-
-                </div>
+                <p>@Model.Description</p>
 
             </div>
 
@@ -174,49 +171,121 @@
 
             <h2>Request Progress</h2>
 
-            <div class="request-progress">
+            @if (normalProgress)
+            {
+                <div class="request-progress">
 
-                <div class="progress-step done">
+                    <div class="progress-step done">
 
-                    <div class="step-circle">&#10003;</div>
+                        <div class="step-circle">&#10003;</div>
 
-                    <p>Submitted</p>
+                        <p>Submitted</p>
 
-                    <small>Dec 1, 2026</small>
+                        <small>
+                            @Model.DateSubmitted.ToString("MMM d, yyyy")
+                        </small>
+
+                    </div>
+
+                    <div class="progress-step @(Model.StatusID >= 2 ? "done" : "")">
+
+                        <div class="step-circle">
+
+                            @if (Model.StatusID >= 2)
+                            {
+                                <span>&#10003;</span>
+                            }
+                            else
+                            {
+                                <span>2</span>
+                            }
+
+                        </div>
+
+                        <p>Assigned</p>
+
+                        <small>
+                            @(Model.StatusID >= 2
+                                ? "Assigned"
+                                : "Awaiting assignment")
+                        </small>
+
+                    </div>
+
+                    <div class="progress-step @(Model.StatusID == 3 ? "current" : Model.StatusID == 4 ? "done" : "")">
+
+                        <div class="step-circle">
+
+                            @if (Model.StatusID == 4)
+                            {
+                                <span>&#10003;</span>
+                            }
+                            else
+                            {
+                                <span>3</span>
+                            }
+
+                        </div>
+
+                        <p>In Progress</p>
+
+                        <small>
+                            @(Model.StatusID >= 3
+                                ? "Processing started"
+                                : "Awaiting processing")
+                        </small>
+
+                    </div>
+
+                    <div class="progress-step @(Model.StatusID == 4 ? "done" : "")">
+
+                        <div class="step-circle">
+
+                            @if (Model.StatusID == 4)
+                            {
+                                <span>&#10003;</span>
+                            }
+                            else
+                            {
+                                <span>4</span>
+                            }
+
+                        </div>
+
+                        <p>Completed</p>
+
+                        <small>
+
+                            @if (Model.DateCompleted.HasValue)
+                            {
+                                @Model.DateCompleted.Value.ToString("MMM d, yyyy")
+                            }
+                            else if (Model.StatusID == 4)
+                            {
+                                <span>Completed</span>
+                            }
+                            else
+                            {
+                                <span>Awaiting completion</span>
+                            }
+
+                        </small>
+
+                    </div>
 
                 </div>
+            }
+            else
+            {
+                <div class="attachment-box">
 
-                <div class="progress-step done">
-
-                    <div class="step-circle">&#10003;</div>
-
-                    <p>Assigned</p>
-
-                    <small>Dec 1, 2026</small>
-
-                </div>
-
-                <div class="progress-step current">
-
-                    <div class="step-circle">3</div>
-
-                    <p>In Progress</p>
-
-                    <small>Dec 2, 2026</small>
+                    <p>
+                        This request is currently
+                        <strong>@Model.StatusName.ToLower()</strong>.
+                    </p>
 
                 </div>
-
-                <div class="progress-step">
-
-                    <div class="step-circle">4</div>
-
-                    <p>Completed</p>
-
-                    <small>Awaiting completion</small>
-
-                </div>
-
-            </div>
+            }
 
         </div>
 
@@ -228,51 +297,48 @@
 
             <div class="activity-timeline">
 
-                <div class="activity-item">
+                @foreach (var activity in Model.Activities)
+                {
+                    <div class="activity-item">
 
-                    <div class="activity-dot"></div>
+                        <div class="activity-dot"></div>
 
-                    <div class="activity-content">
+                        <div class="activity-content">
 
-                        <h3>Maintenance inspection started</h3>
+                            <h3>
+                                @if (activity.StatusName != "")
+                                {
+                                    <span>
+                                        Status: @activity.StatusName
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>Request updated</span>
+                                }
+                            </h3>
 
-                        <span class="activity-date">
-                            December 2, 2026
-                        </span>
+                            <span class="activity-date">
+                                @activity.DateUpdated.ToString("MMMM d, yyyy")
+                            </span>
 
-                        <p>
-                            Maintenance personnel are currently
-                            assessing the air conditioning unit.
-                        </p>
+                            <p>@activity.Remarks</p>
 
-                        <small>
-                            Updated by: Maintenance Manager
-                        </small>
+                            <small>
+                                Updated by: @activity.UpdatedBy
+                            </small>
 
-                    </div>
-
-                </div>
-
-                <div class="activity-item">
-
-                    <div class="activity-dot"></div>
-
-                    <div class="activity-content">
-
-                        <h3>Request assigned</h3>
-
-                        <span class="activity-date">
-                            December 1, 2026
-                        </span>
-
-                        <p>
-                            Your request has been assigned to
-                            the Maintenance Manager.
-                        </p>
+                        </div>
 
                     </div>
+                }
 
-                </div>
+                @if (Model.Activities.Count == 0)
+                {
+                    <p>
+                        No additional activity updates have been recorded.
+                    </p>
+                }
 
                 <div class="activity-item">
 
@@ -283,13 +349,16 @@
                         <h3>Request submitted</h3>
 
                         <span class="activity-date">
-                            December 1, 2026
+                            @Model.DateSubmitted.ToString("MMMM d, yyyy")
                         </span>
 
                         <p>
-                            Your request was successfully received
-                            by the Facilities Department.
+                            Your request was successfully submitted.
                         </p>
+
+                        <small>
+                            Submitted by: @Model.RequesterName
+                        </small>
 
                     </div>
 
@@ -307,10 +376,26 @@
 
             <div class="attachment-box">
 
-                <p>
-                    Completion remarks will be available once
-                    this request has been completed.
-                </p>
+                @if (!string.IsNullOrWhiteSpace(Model.CompletionRemarks))
+                {
+                    <p>@Model.CompletionRemarks</p>
+                }
+                else if (Model.StatusID == 4)
+                {
+                    <p>No completion remarks were provided.</p>
+                }
+                else
+                {
+                    <p>No completion remarks are currently available.</p>
+                }
+
+                @if (Model.DateCompleted.HasValue)
+                {
+                    <p>
+                        <strong>Date Completed:</strong>
+                        @Model.DateCompleted.Value.ToString("MMMM d, yyyy")
+                    </p>
+                }
 
             </div>
 
