@@ -1,5 +1,72 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model IEnumerable<MN2LManagementSystem.Models.Inventory>
+
 @{
+    ViewData["Title"] = "Inventory";
 }
+
+<h1>Inventory Management</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        Add New Inventory Item
+    </a>
+</p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Item Name</th>
+            <th>Description</th>
+            <th>Quantity</th>
+            <th>Unit</th>
+            <th>Unit Price</th>
+            <th>Reorder Level</th>
+            <th>Stock Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.ItemName</td>
+                <td>@item.Description</td>
+                <td>@item.Quantity</td>
+                <td>@item.Unit</td>
+                <td>@item.UnitPrice.ToString("C")</td>
+                <td>@item.ReorderLevel</td>
+
+                <td>
+                    @if (item.Quantity <= item.ReorderLevel)
+                    {
+                        <span class="badge bg-danger">
+                            Low Stock
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">
+                            In Stock
+                        </span>
+                    }
+                </td>
+
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@item.InventoryId"
+                       class="btn btn-warning btn-sm">
+                        Edit
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

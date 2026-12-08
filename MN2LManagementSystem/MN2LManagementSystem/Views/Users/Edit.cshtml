@@ -1,5 +1,81 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿Using MN2LManagementSystem.ViewModels;
+@model User
+
 @{
+    ViewData["Title"] = "Edit User";
 }
+
+<h1>Edit User</h1>
+
+<form asp-action="Edit"
+      asp-route-id="@Model.UserId"
+      method="post"
+      class="col-md-7">
+
+    <input asp-for="UserId" type="hidden" />
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger">
+    </div>
+
+    <div class="mb-3">
+
+        <label asp-for="FullName"></label>
+
+        <input asp-for="FullName"
+               class="form-control" />
+
+        <span asp-validation-for="FullName"
+              class="text-danger">
+        </span>
+
+    </div>
+
+    <div class="mb-3">
+
+        <label asp-for="Email"></label>
+
+        <input asp-for="Email"
+               class="form-control" />
+
+        <span asp-validation-for="Email"
+              class="text-danger">
+        </span>
+
+    </div>
+
+    <div class="mb-3">
+
+        <label asp-for="RoleId">
+            Role
+        </label>
+
+        <select asp-for="RoleId"
+                asp-items="Model.Roles"
+                class="form-select">
+        </select>
+
+    </div>
+
+    <div class="form-check mb-3">
+
+        <input asp-for="IsActive"
+               class="form-check-input" />
+
+        <label asp-for="IsActive"
+               class="form-check-label">
+            Account active
+        </label>
+
+    </div>
+
+    <button class="btn btn-primary">
+        Save Changes
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Cancel
+    </a>
+
+</form>

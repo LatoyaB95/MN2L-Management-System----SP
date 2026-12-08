@@ -1,6 +1,88 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-    <h1>Administrator Dashboard</h1>
+﻿@{
+    ViewData["Title"] = "Administrator Dashboard";
 }
+
+<h1>Administrator Dashboard</h1>
+
+<p class="text-muted">
+    Welcome to MN2LManagementSystem.
+</p>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Total Users</div>
+                <h2>@ViewBag.TotalUsers</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Active Users</div>
+                <h2>@ViewBag.ActiveUsers</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Total Requests</div>
+                <h2>@ViewBag.TotalRequests</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Pending Requests</div>
+                <h2>@ViewBag.PendingRequests</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Active Categories</div>
+                <h2>@ViewBag.TotalCategories</h2>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<h3>Administration</h3>
+
+<div class="d-flex gap-2 flex-wrap">
+
+    <a class="btn btn-primary"
+       asp-controller="Users"
+       asp-action="Index">
+        Manage Users
+    </a>
+
+    <a class="btn btn-primary"
+       asp-controller="Roles"
+       asp-action="Index">
+        Manage Roles
+    </a>
+
+    <a class="btn btn-primary"
+       asp-controller="Categories"
+       asp-action="Index">
+        Manage Categories
+    </a>
+
+    <a class="btn btn-primary"
+       asp-controller="Reports"
+       asp-action="Index">
+        Reports
+    </a>
+
+</div>

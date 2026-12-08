@@ -1,0 +1,35 @@
+﻿@model Role
+
+@{
+    ViewData["Title"] = "Add Role";
+}
+
+<h1>Add Role</h1>
+
+<form asp-action="Create"
+      method="post"
+      class="col-md-6">
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger">
+    </div>
+
+    <label asp-for="RoleName"></label>
+
+    <input asp-for="RoleName"
+           class="form-control" />
+
+    <span asp-validation-for="RoleName"
+          class="text-danger">
+    </span>
+
+    <button class="btn btn-primary mt-3">
+        Save
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary mt-3">
+        Cancel
+    </a>
+
+</form>

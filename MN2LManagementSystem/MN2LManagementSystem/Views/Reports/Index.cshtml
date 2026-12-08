@@ -1,5 +1,84 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@{
+    ViewData["Title"] = "Reports";
+
+    var rows = ViewBag.ByCategory as
+        IEnumerable<MN2LManagementSystem.Controllers.ReportsController.CategoryRow>
+        ?? Enumerable.Empty<MN2LManagementSystem.Controllers.ReportsController.CategoryRow>();
 }
+
+<h1>System Reports</h1>
+
+<div class="row g-3 mb-4">
+
+    <div class="col">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted">All Requests</div>
+                <h2>@ViewBag.Total</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted">Pending</div>
+                <h2>@ViewBag.Pending</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted">Approved</div>
+                <h2>@ViewBag.Approved</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card">
+            <div class="text-muted">Completed</div>
+            <h2>@ViewBag.Completed</h2>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted">Rejected</div>
+                <h2>@ViewBag.Rejected</h2>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<h3>Requests by Category</h3>
+
+<table class="table table-bordered">
+
+    <thead>
+        <tr>
+            <th>Category</th>
+            <th>Total Requests</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        @foreach (var row in rows)
+        {
+            <tr>
+
+                <td>@row.CategoryName</td>
+
+                <td>@row.Total</td>
+
+            </tr>
+        }
+
+    </tbody>
+
+</table>
