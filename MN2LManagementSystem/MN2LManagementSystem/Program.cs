@@ -1,4 +1,6 @@
 using MySqlConnector;
+using Microsoft.AspNetCore.Authentication.Cookies;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -9,6 +11,21 @@ builder.Services.AddMySqlDataSource(
     ?? throw new InvalidOperationException(
         "Database connection string not found."));
 
+// Configure cookie authentication
+builder.Services.AddAuthentication(
+    CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/Account/AccessDenied";
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+        options.SlidingExpiration = true;
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    });
+
+// Configure authorization
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
@@ -23,6 +40,9 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+//Authentication and authorization middleware
+
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

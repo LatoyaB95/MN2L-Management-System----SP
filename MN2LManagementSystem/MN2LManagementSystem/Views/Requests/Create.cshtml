@@ -1,5 +1,342 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@{
+    ViewData["Title"] = "Submit New Request";
+    Layout = "_Layout";
 }
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar">
+
+        <h3>Staff Portal</h3>
+
+        <nav class="sidebar-links">
+
+            <a asp-controller="Dashboard"
+               asp-action="Requester">
+                Dashboard
+            </a>
+
+            <a asp-controller="Requests"
+               asp-action="Create"
+               class="active">
+                New Request
+            </a>
+
+            <a asp-controller="Requests"
+               asp-action="MyRequests">
+                My Requests
+            </a>
+
+            <a href="#">Notifications</a>
+
+            <a asp-controller="Account"
+               asp-action="Profile">
+                My Profile
+            </a>
+
+            <a asp-controller="Account"
+               asp-action="Login">
+                Logout
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <section class="dashboard-content">
+
+        <div class="dashboard-heading">
+
+            <h1>Submit New Request</h1>
+
+            <p>
+                Complete the form below to request resources
+                or services from the Facilities Department.
+            </p>
+
+        </div>
+
+        <div class="dashboard-panel request-form">
+
+            <form id="newRequestForm">
+
+                <!-- REQUESTER INFORMATION -->
+
+                <div class="form-section">
+
+                    <h2>Requester Information</h2>
+
+                    <p class="form-description">
+                        Your information will be automatically
+                        retrieved from your account.
+                        Fields marked with an asterisk
+                        (<span class="required-star">*</span>) are required.
+                    </p>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="RequesterName">
+                                Full Name
+                            </label>
+
+                            <input type="text"
+                                   id="RequesterName"
+                                   name="RequesterName"
+                                   class="form-control"
+                                   value="Staff Member"
+                                   readonly />
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="Department">
+                                Department
+                            </label>
+
+                            <input type="text"
+                                   id="Department"
+                                   name="Department"
+                                   class="form-control"
+                                   value="Library"
+                                   readonly />
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- REQUEST INFORMATION -->
+
+                <div class="form-section">
+
+                    <h2>Request Information</h2>
+
+                    <p class="form-description">
+                        Fields marked with an asterisk (*) are required.
+                    </p>
+
+                    <div class="form-group">
+
+                        <label for="Category">
+                            Request Category <span class="required-star"></span>
+                        </label>
+
+                        <select id="Category"
+                                name="Category"
+                                class="form-control"
+                                required>
+
+                            <option value="">
+                                Select a request category
+                            </option>
+
+                            <option value="Maintenance">
+                                Maintenance and Repairs
+                            </option>
+
+                            <option value="Grounds">
+                                Grounds Maintenance
+                            </option>
+
+                            <option value="Cleaning">
+                                Cleaning and Sanitation
+                            </option>
+
+                            <option value="Transportation">
+                                Transportation
+                            </option>
+
+                            <option value="Security">
+                                Safety and Security Services
+                            </option>
+
+                            <option value="Water">
+                                Drinking Water
+                            </option>
+
+                            <option value="Stationery">
+                                Stationery and Office Supplies
+                            </option>
+
+                            <option value="Refreshments">
+                                Tea and Refreshment Supplies
+                            </option>
+
+                            <option value="Other">
+                                Other Facilities Services
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="RequestTitle">
+                            Request Title <span class="required-star"></span>
+                        </label>
+
+                        <input type="text"
+                               id="RequestTitle"
+                               name="RequestTitle"
+                               class="form-control"
+                               placeholder="Enter a brief title for your request"
+                               maxlength="100"
+                               required />
+
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="Location">
+                                Location / Room Number <span class="required-star"></span>
+                            </label>
+
+                            <input type="text"
+                                   id="Location"
+                                   name="Location"
+                                   class="form-control"
+                                   placeholder="e.g. Library, Room 12"
+                                   required />
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="Priority">
+                                Priority Level <span class="required-star"></span>
+                            </label>
+
+                            <select id="Priority"
+                                    name="Priority"
+                                    class="form-control"
+                                    required>
+
+                                <option value="Low">Low</option>
+
+                                <option value="Normal" selected>
+                                    Normal
+                                </option>
+
+                                <option value="High">High</option>
+
+                                <option value="Urgent">Urgent</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="Description">
+                            Request Description <span class="required-star"></span>
+                        </label>
+
+                        <textarea id="Description"
+                                  name="Description"
+                                  class="form-control"
+                                  rows="5"
+                                  placeholder="Provide details about your request, including quantities where applicable."
+                                  required></textarea>
+
+                    </div>
+
+                    <!-- OPTIONAL ATTACHMENT -->
+
+                    <div class="form-group">
+
+                        <label for="Attachment">
+                            Supporting Image (Optional)
+                        </label>
+
+                        <div class="file-upload">
+
+                            <input type="file"
+                                   id="Attachment"
+                                   name="Attachment"
+                                   accept=".jpg,.jpeg,.png" />
+
+                            <p>
+                                Accepted formats: JPG, JPEG and PNG.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- INFORMATION NOTICE -->
+
+                    <div class="request-notice">
+
+                        <strong>Important Information</strong>
+
+                        <p>
+                            Your request will be directed to the
+                            appropriate facilities personnel based
+                            on the selected category.
+                        </p>
+
+                        <p>
+                            Immediate safety or security emergencies
+                            should be reported directly to the
+                            appropriate personnel.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- FORM BUTTONS -->
+
+                <div class="form-actions">
+
+                    <a asp-controller="Dashboard"
+                       asp-action="Requester"
+                       class="btn-outline">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn-primary">
+                        Submit Request
+                    </button>
+
+                </div>
+
+                <p id="previewMessage"
+                   class="form-description"
+                   role="status"
+                   hidden>
+                    This is a design preview. Your request
+                    has not been submitted.
+                </p>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+    document.getElementById("newRequestForm")
+        .addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            document.getElementById("previewMessage")
+                .hidden = false;
+
+        });
+</script>

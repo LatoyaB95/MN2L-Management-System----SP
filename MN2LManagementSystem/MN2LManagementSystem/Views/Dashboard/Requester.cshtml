@@ -1,8 +1,175 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-
-    <h1>Requester Dashboar</h1>
-    <p>Welcome to the Facilities Request page</p>
+﻿@{
+    ViewData["Title"] = "Staff Dashboard";
+    Layout = "_Layout";
 }
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar">
+
+        <h3>Staff Portal</h3>
+
+        <nav class="sidebar-links">
+
+            <a asp-controller="Dashboard"
+               asp-action="Staff"
+               class="active">
+                Dashboard
+            </a>
+
+            <a asp-controller="Requests"
+               asp-action="Create">
+                New Request
+            </a>
+
+            <a asp-controller="Requests"
+               asp-action="MyRequests">
+                My Requests
+            </a>
+
+            <a href="#">Notifications</a>
+
+            <a asp-controller="Account"
+               asp-action="Profile">
+                My Profile
+            </a>
+
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                <button type="submit" class="logout-button">
+                    Logout
+                </button>
+
+            </form>
+
+        </nav>
+
+    </aside>
+
+    <!-- MAIN DASHBOARD CONTENT -->
+    <section class="dashboard-content">
+
+        <div class="dashboard-heading">
+            <h1>Welcome, Staff Member!</h1>
+            <p>Manage and track your facilities and resource requests.</p>
+        </div>
+
+        <!-- SUMMARY CARDS -->
+        <div class="dashboard-stats">
+
+            <div class="stat-card stat-total">
+                <p>Total Requests</p>
+                <h2>12</h2>
+            </div>
+
+            <div class="stat-card stat-pending">
+                <p>Pending Requests</p>
+                <h2>3</h2>
+            </div>
+
+            <div class="stat-card stat-progress">
+                <p>In Progress</p>
+                <h2>2</h2>
+            </div>
+
+            <div class="stat-card stat-completed">
+                <p>Completed</p>
+                <h2>7</h2>
+            </div>
+
+        </div>
+
+        <!-- QUICK ACTIONS -->
+        <div class="dashboard-panel">
+
+            <h2>Quick Actions</h2>
+
+            <div class="quick-actions">
+
+                <a asp-controller="Requests"
+                   asp-action="Create"
+                   class="btn-primary">
+                    + Submit New Request
+                </a>
+
+                <a asp-controller="Requests"
+                   asp-action="MyRequests"
+                   class="btn-outline">
+                    View My Requests
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- RECENT REQUESTS -->
+        <div class="dashboard-panel">
+
+            <h2>Recent Requests</h2>
+
+            <div class="table-responsive">
+
+                <table class="dashboard-table">
+
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Date Submitted</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>REQ-001</td>
+                            <td>Drinking Water</td>
+                            <td>Supplies</td>
+                            <td>Dec 2, 2026</td>
+                            <td>
+                                <span class="request-status pending">
+                                    Pending
+                                </span>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>REQ-002</td>
+                            <td>Air Conditioner Not Working</td>
+                            <td>Maintenance</td>
+                            <td>Dec 1, 2026</td>
+                            <td>
+                                <span class="request-status in-progress">
+                                    In Progress
+                                </span>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>REQ-003</td>
+                            <td>Printing Paper</td>
+                            <td>Stationery</td>
+                            <td>Nov 30, 2026</td>
+                            <td>
+                                <span class="request-status completed">
+                                    Completed
+                                </span>
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
