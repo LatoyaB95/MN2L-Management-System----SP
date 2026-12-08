@@ -1,0 +1,282 @@
+﻿@model IEnumerable<MN2LManagementSystem.Models.FacilityRequest>
+
+@{
+    ViewData["Title"] = "Maintenance Records";
+
+    string selectedFilter =
+        ViewBag.SelectedFilter ?? "All";
+}
+
+<h1>Maintenance Records</h1>
+
+<p>
+    View and monitor completed and outstanding
+    facilities requests.
+</p>
+
+<hr />
+
+<!-- OVERALL REQUEST SUMMARY -->
+
+<div class="row mb-3">
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <h5>Total Records</h5>
+                <h3>@ViewBag.TotalRecords</h3>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <h5>Completed Requests</h5>
+                <h3>@ViewBag.Completed</h3>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <h5>Outstanding Requests</h5>
+                <h3>@ViewBag.Outstanding</h3>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- STATUS SUMMARY -->
+
+<div class="row mb-3">
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <h5>Received</h5>
+                <h3>@ViewBag.Received</h3>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <h5>Assigned</h5>
+                <h3>@ViewBag.Assigned</h3>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <h5>In Progress</h5>
+                <h3>@ViewBag.InProgress</h3>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<hr />
+
+<h4>Maintenance Request Records</h4>
+
+<!-- FILTER RECORDS -->
+
+<div class="mb-3">
+
+    <p><strong>Filter Records</strong></p>
+
+    <a asp-controller="Facilities"
+       asp-action="MaintenanceRecords"
+       asp-route-filter="All"
+       class="btn @(selectedFilter == "All"
+           ? "btn-primary"
+           : "btn-outline-primary") mb-2">
+
+        All Records
+
+    </a>
+
+    <a asp-controller="Facilities"
+       asp-action="MaintenanceRecords"
+       asp-route-filter="Completed"
+       class="btn @(selectedFilter == "Completed"
+           ? "btn-success"
+           : "btn-outline-success") mb-2">
+
+        Completed
+
+    </a>
+
+    <a asp-controller="Facilities"
+       asp-action="MaintenanceRecords"
+       asp-route-filter="Outstanding"
+       class="btn @(selectedFilter == "Outstanding"
+           ? "btn-secondary"
+           : "btn-outline-secondary") mb-2">
+
+        Outstanding
+
+    </a>
+
+</div>
+
+<p>
+    <strong>Records Found:</strong> @Model.Count()
+</p>
+
+<!-- MAINTENANCE RECORDS TABLE -->
+
+<div class="table-responsive">
+
+    <table class="table table-bordered table-striped">
+
+        <thead>
+
+            <tr>
+
+                <th>Reference Number</th>
+                <th>Request Title</th>
+                <th>Assigned To</th>
+                <th>Status</th>
+                <th>Date Completed</th>
+                <th>Action</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            @foreach (var request in Model)
+            {
+                <tr>
+
+                    <td>
+                        @request.ReferenceNumber
+                    </td>
+
+                    <td>
+                        @request.Title
+                    </td>
+
+                    <td>
+
+                        @(string.IsNullOrWhiteSpace(
+                            request.AssignedTo)
+                            ? "Not Assigned"
+                            : request.AssignedTo)
+
+                    </td>
+
+                    <td>
+
+                        @if (request.Status == "Completed")
+                        {
+                            <span class="badge bg-success">
+                                Completed
+                            </span>
+                        }
+                        else if (request.Status == "In Progress")
+                        {
+                            <span class="badge bg-warning text-dark">
+                                In Progress
+                            </span>
+                        }
+                        else if (request.Status == "Assigned")
+                        {
+                            <span class="badge bg-primary">
+                                Assigned
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">
+                                @request.Status
+                            </span>
+                        }
+
+                    </td>
+
+                    <td>
+
+                        @(request.DateCompleted.HasValue
+                            ? request.DateCompleted.Value
+                                .ToString("dd/MM/yyyy")
+                            : "Not Completed")
+
+                    </td>
+
+                    <td>
+
+                        <a asp-controller="Facilities"
+                           asp-action="RequestDetails"
+                           asp-route-id="@request.Id"
+                           class="btn btn-primary btn-sm">
+
+                            View Details
+
+                        </a>
+
+                    </td>
+
+                </tr>
+            }
+
+            @if (!Model.Any())
+            {
+                <tr>
+
+                    <td colspan="6" class="text-center">
+
+                        No maintenance records found
+                        for the selected filter.
+
+                    </td>
+
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<hr />
+
+<!-- NAVIGATION BUTTONS -->
+
+<a asp-controller="Dashboard"
+   asp-action="Facilities"
+   class="btn btn-secondary mb-2">
+
+    Back to Dashboard
+
+</a>
+
+<a asp-controller="Facilities"
+   asp-action="ManageRequests"
+   class="btn btn-primary mb-2">
+
+    Manage Requests
+
+</a>

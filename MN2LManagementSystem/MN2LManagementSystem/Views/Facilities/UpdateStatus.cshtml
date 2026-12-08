@@ -1,0 +1,235 @@
+﻿@model MN2LManagementSystem.Models.FacilityRequest
+
+@{
+    ViewData["Title"] = "Update Request Status";
+
+    bool canUpdate =
+        Model.Status == "Assigned" ||
+        Model.Status == "In Progress";
+}
+
+<h1>Update Request Status</h1>
+
+<p>
+    Update the progress of a facilities request
+    and add comments.
+</p>
+
+<a asp-controller="Facilities"
+   asp-action="RequestDetails"
+   asp-route-id="@Model.Id"
+   class="btn btn-secondary mb-3">
+    Back to Request Details
+</a>
+
+<div asp-validation-summary="All"
+     class="text-danger">
+</div>
+
+<div class="card">
+
+    <div class="card-header">
+        <h4>Request Information</h4>
+    </div>
+
+    <div class="card-body">
+
+        <div class="row">
+
+            <div class="col-md-6">
+
+                <p>
+                    <strong>Reference Number:</strong>
+                    @Model.ReferenceNumber
+                </p>
+
+                <p>
+                    <strong>Request:</strong>
+                    @Model.Title
+                </p>
+
+                <p>
+                    <strong>Requester:</strong>
+                    @Model.RequesterName
+                </p>
+
+                <p>
+                    <strong>Department:</strong>
+                    @Model.Department
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+                    @Model.Location
+                </p>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <p>
+                    <strong>Category:</strong>
+                    @Model.Category
+                </p>
+
+                <p>
+                    <strong>Priority:</strong>
+                    @Model.Priority
+                </p>
+
+                <p>
+                    <strong>Assigned To:</strong>
+
+                    @(string.IsNullOrWhiteSpace(Model.AssignedTo)
+                        ? "Not Assigned"
+                        : Model.AssignedTo)
+                </p>
+
+                <p>
+                    <strong>Current Status:</strong>
+                    @Model.Status
+                </p>
+
+                <p>
+                    <strong>Date Submitted:</strong>
+                    @Model.DateSubmitted.ToString("dd/MM/yyyy")
+                </p>
+
+            </div>
+
+        </div>
+
+        <hr />
+
+        <h5>Request Description</h5>
+
+        <p>@Model.Description</p>
+
+        <hr />
+
+        <h5>Previous Progress Comments</h5>
+
+        <p>
+            @(string.IsNullOrWhiteSpace(Model.Comments)
+                ? "No previous comments recorded."
+                : Model.Comments)
+        </p>
+
+        <hr />
+
+        @if (canUpdate &&
+             !string.IsNullOrWhiteSpace(Model.AssignedTo))
+        {
+            <h4>Update Request Progress</h4>
+
+            <form asp-controller="Facilities"
+                  asp-action="UpdateStatus"
+                  asp-antiforgery="true"
+                  method="post">
+
+                <input type="hidden"
+                       name="id"
+                       value="@Model.Id" />
+
+                <div class="mb-3">
+
+                    <label for="status"
+                           class="form-label">
+                        New Status
+                    </label>
+
+                    <select id="status"
+                            name="status"
+                            class="form-select"
+                            required>
+
+                        <option value="">
+                            -- Select Status --
+                        </option>
+
+                        @if (Model.Status == "Assigned")
+                        {
+                            <option value="In Progress">
+                                In Progress
+                            </option>
+                        }
+
+                        @if (Model.Status == "In Progress")
+                        {
+                            <option value="Completed">
+                                Completed
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label for="comments"
+                           class="form-label">
+                        Progress Comments
+                    </label>
+
+                    <textarea id="comments"
+                              name="comments"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Enter details about the progress or work completed..."
+                              required>@(ViewData.ModelState["comments"]?.AttemptedValue ?? "")</textarea>
+
+                </div>
+
+                @if (Model.Status == "Assigned")
+                {
+                    <p>
+                        Updating this request to In Progress
+                        indicates that work has started.
+                    </p>
+                }
+
+                @if (Model.Status == "In Progress")
+                {
+                    <p>
+                        Completing this request will
+                        automatically record its completion date.
+                    </p>
+                }
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Update Status
+                </button>
+
+                <a asp-controller="Facilities"
+                   asp-action="RequestDetails"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </form>
+        }
+        else if (Model.Status == "Completed")
+        {
+            <div class="alert alert-success">
+
+                This request has already been completed.
+                No further updates are required.
+
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-warning">
+
+                This request must be assigned before
+                its status can be updated.
+
+            </div>
+        }
+
+    </div>
+
+</div>

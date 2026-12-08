@@ -1,0 +1,165 @@
+﻿@model MN2LManagementSystem.Models.FacilityRequest
+
+@{
+    ViewData["Title"] = "Request Details";
+}
+
+<h1>Request Details</h1>
+
+<p>Review the submitted facilities request.</p>
+
+<a asp-controller="Facilities"
+   asp-action="ManageRequests"
+   class="btn btn-secondary mb-3">
+    Back to Manage Requests
+</a>
+
+<hr />
+
+<h3>@Model.Title</h3>
+
+<div class="card mb-3">
+
+    <div class="card-body">
+
+        <div class="row">
+
+            <div class="col-md-6">
+
+                <p>
+                    <strong>Reference Number:</strong>
+                    @Model.ReferenceNumber
+                </p>
+
+                <p>
+                    <strong>Requester Name:</strong>
+                    @Model.RequesterName
+                </p>
+
+                <p>
+                    <strong>Department:</strong>
+                    @Model.Department
+                </p>
+
+                <p>
+                    <strong>Category:</strong>
+                    @Model.Category
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+                    @Model.Location
+                </p>
+
+                <p>
+                    <strong>Priority:</strong>
+                    @Model.Priority
+                </p>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <p>
+                    <strong>Current Status:</strong>
+                    @Model.Status
+                </p>
+
+                <p>
+                    <strong>Assigned To:</strong>
+
+                    @(string.IsNullOrWhiteSpace(Model.AssignedTo)
+                        ? "Not Assigned"
+                        : Model.AssignedTo)
+                </p>
+
+                <p>
+                    <strong>Date Submitted:</strong>
+
+                    @Model.DateSubmitted.ToString("dd/MM/yyyy")
+                </p>
+
+                <p>
+                    <strong>Date Completed:</strong>
+
+                    @(Model.DateCompleted.HasValue
+                        ? Model.DateCompleted.Value
+                            .ToString("dd/MM/yyyy")
+                        : "Not Completed")
+                </p>
+
+            </div>
+
+        </div>
+
+        <hr />
+
+        <h5>Request Description</h5>
+
+        <p>@Model.Description</p>
+
+        <hr />
+
+        <h5>Progress Comments</h5>
+
+        <p>
+            @(string.IsNullOrWhiteSpace(Model.Comments)
+                ? "No comments recorded."
+                : Model.Comments)
+        </p>
+
+    </div>
+
+</div>
+
+<!-- REQUEST MANAGEMENT ACTIONS -->
+
+<h3>Manage Request</h3>
+
+@if (Model.Status == "Completed")
+{
+    <div class="alert alert-success">
+        This request has been completed.
+        No further updates are required.
+    </div>
+}
+else
+{
+    <p>
+        Select an available action to manage this request.
+    </p>
+
+    <a asp-controller="Facilities"
+       asp-action="AssignRequest"
+       asp-route-id="@Model.Id"
+       class="btn btn-primary mb-2">
+
+        @(string.IsNullOrWhiteSpace(Model.AssignedTo)
+            ? "Assign Request"
+            : "Reassign Request")
+
+    </a>
+
+    @if (Model.Status == "Assigned" ||
+         Model.Status == "In Progress")
+    {
+        <a asp-controller="Facilities"
+           asp-action="UpdateStatus"
+           asp-route-id="@Model.Id"
+           class="btn btn-success mb-2">
+
+            Update Status
+
+        </a>
+    }
+}
+
+<hr />
+
+<a asp-controller="Dashboard"
+   asp-action="Facilities"
+   class="btn btn-secondary">
+
+    Back to Dashboard
+
+</a>

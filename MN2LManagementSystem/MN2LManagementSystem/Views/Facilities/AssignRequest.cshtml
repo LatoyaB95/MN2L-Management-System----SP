@@ -1,0 +1,180 @@
+﻿@model MN2LManagementSystem.Models.FacilityRequest
+
+@{
+    ViewData["Title"] = "Assign Request";
+
+    bool isAssigned =
+        !string.IsNullOrWhiteSpace(Model.AssignedTo);
+}
+
+<h1>
+    @(isAssigned ? "Reassign Request" : "Assign Request")
+</h1>
+
+<p>
+    Assign the selected request to the appropriate
+    facilities personnel.
+</p>
+
+<a asp-controller="Facilities"
+   asp-action="RequestDetails"
+   asp-route-id="@Model.Id"
+   class="btn btn-secondary mb-3">
+    Back to Request Details
+</a>
+
+<div asp-validation-summary="All"
+     class="text-danger">
+</div>
+
+<div class="card">
+
+    <div class="card-header">
+        <h4>Request Information</h4>
+    </div>
+
+    <div class="card-body">
+
+        <div class="row">
+
+            <div class="col-md-6">
+
+                <p>
+                    <strong>Reference Number:</strong>
+                    @Model.ReferenceNumber
+                </p>
+
+                <p>
+                    <strong>Request:</strong>
+                    @Model.Title
+                </p>
+
+                <p>
+                    <strong>Requester:</strong>
+                    @Model.RequesterName
+                </p>
+
+                <p>
+                    <strong>Department:</strong>
+                    @Model.Department
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+                    @Model.Location
+                </p>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <p>
+                    <strong>Category:</strong>
+                    @Model.Category
+                </p>
+
+                <p>
+                    <strong>Priority:</strong>
+                    @Model.Priority
+                </p>
+
+                <p>
+                    <strong>Current Status:</strong>
+                    @Model.Status
+                </p>
+
+                <p>
+                    <strong>Currently Assigned To:</strong>
+
+                    @(isAssigned
+                        ? Model.AssignedTo
+                        : "Not Assigned")
+                </p>
+
+            </div>
+
+        </div>
+
+        <hr />
+
+        <h5>Request Description</h5>
+
+        <p>@Model.Description</p>
+
+        <hr />
+
+        <h4>Personnel Assignment</h4>
+
+        <form asp-controller="Facilities"
+              asp-action="AssignRequest"
+              asp-antiforgery="true"
+              method="post">
+
+            <input type="hidden"
+                   name="id"
+                   value="@Model.Id" />
+
+            <div class="mb-3">
+
+                <label for="assignedTo"
+                       class="form-label">
+                    Assign To
+                </label>
+
+                <select id="assignedTo"
+                        name="assignedTo"
+                        class="form-select"
+                        required>
+
+                    <option value="">
+                        -- Select Personnel --
+                    </option>
+
+                    @foreach (string person in ViewBag.Personnel)
+                    {
+                        <option value="@person"
+                                selected="@(Model.AssignedTo == person)">
+                            @person
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            @if (Model.Status == "Received")
+            {
+                <p>
+                    Assigning this request will change
+                    its status from Received to Assigned.
+                </p>
+            }
+            else
+            {
+                <p>
+                    Reassigning this request will retain
+                    its current status.
+                </p>
+            }
+
+            <button type="submit"
+                    class="btn btn-primary">
+
+                @(isAssigned
+                    ? "Reassign Request"
+                    : "Assign Request")
+
+            </button>
+
+            <a asp-controller="Facilities"
+               asp-action="RequestDetails"
+               asp-route-id="@Model.Id"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
