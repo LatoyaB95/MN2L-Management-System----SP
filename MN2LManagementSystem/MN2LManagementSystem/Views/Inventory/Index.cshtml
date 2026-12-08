@@ -2,59 +2,65 @@
 
 @{
     ViewData["Title"] = "Inventory Dashboard";
+
+    var activeItems = Model.Where(i => i.IsActive).ToList();
+
+    var totalItems = activeItems.Count;
+
+    var availableStock = activeItems.Sum(i => (long)i.QuantityInStock);
+
+    var lowStockItems = activeItems
+        .Where(i => i.QuantityInStock <= i.ReorderLevel)
+        .ToList();
+
+    var outOfStockItems = activeItems
+        .Count(i => i.QuantityInStock == 0);
+
+    var transactions = ViewBag.Transactions
+        as IEnumerable<MN2LManagementSystem.Models.InventoryTransaction>
+        ?? new List<MN2LManagementSystem.Models.InventoryTransaction>();
 }
 
-<div class="container-fluid mt-4">
-
+<div class="container mt-4">
+    <div class="card">
     <h2 class="mb-2">Inventory</h2>
+
     <p class="text-muted">
         Monitor and manage college supplies and resources.
     </p>
 
     <!-- Summary Cards -->
-    <div class="row mt-4">
+    <div class="dashboard-stats">
 
-        <div class="col-md-3 mb-3">
-            <div class="card shadow-sm border-0 p-3">
-                <h6 class="text-muted">Total Inventory Items</h6>
-                <h2>0</h2>
-                <span>Items recorded</span>
-            </div>
+        <div class="stat-card stat-total">
+            <p>Total Inventory Items</p>
+            <h2>@totalItems</h2>
+            <span>Active items recorded</span>
         </div>
 
-        <div class="col-md-3 mb-3">
-            <div class="card shadow-sm border-0 p-3">
-                <h6 class="text-muted">Available Stock</h6>
-                <h2>0</h2>
-                <span>Units available</span>
-            </div>
+        <div class="stat-card stat-progress">
+            <p>Available Stock</p>
+            <h2>@availableStock</h2>
+            <span>Total stock quantity</span>
         </div>
 
-        <div class="col-md-3 mb-3">
-            <div class="card shadow-sm border-0 p-3">
-                <h6 class="text-muted">Low Stock Items</h6>
-                <h2 class="text-warning">0</h2>
-                <span>Items need attention</span>
-            </div>
+        <div class="stat-card stat-pending">
+            <p>Low Stock Items</p>
+            <h2>@lowStockItems.Count</h2>
+            <span>Items need attention</span>
         </div>
 
-        <div class="col-md-3 mb-3">
-            <div class="card shadow-sm border-0 p-3">
-                <h6 class="text-muted">Out of Stock</h6>
-                <h2 class="text-danger">0</h2>
-                <span>Items unavailable</span>
-            </div>
+        <div class="stat-card stat-total">
+            <p>Out of Stock</p>
+            <h2 class="text-danger">@outOfStockItems</h2>
+            <span>Items unavailable</span>
         </div>
 
     </div>
 
-    <!-- Low Stock Notifications -->
-    @{
-        var lowStockItems = Model
-            .Where(item => item.Quantity <= item.MinimumStockLevel)
-            .ToList();
-    }
+    
 
+    <!-- Low Stock Notifications -->
     <a asp-controller="Inventory"
        asp-action="Reports"
        asp-route-reportType="LowStock"
@@ -62,9 +68,8 @@
 
         <div class="card shadow-sm border-0 mt-4 p-4">
 
-            <div class="d-flex justify-content-between align-items-center mb-3">
-
-                <h5 class="mb-0 text-dark">
+            <div class="d-flex justify-content-between mb-3">
+                <h5 class="text-dark">
                     <i class="bi bi-bell"></i>
                     Low Stock Notifications
                 </h5>
@@ -72,42 +77,47 @@
                 <span class="badge bg-danger">
                     @lowStockItems.Count Alerts
                 </span>
-
             </div>
 
             @if (lowStockItems.Any())
             {
                 foreach (var item in lowStockItems)
                 {
-                    if (item.Quantity == 0)
+                    if (item.QuantityInStock == 0)
                     {
-                        <div class="alert alert-danger mb-2">
+                        <div class="alert alert-danger">
                             <strong>@item.ItemName:</strong>
-                            Out of stock! Available quantity: @item.Quantity.
+                            Out of stock!
                         </div>
                     }
                     else
                     {
-                        <div class="alert alert-warning mb-2">
+                        <div class="alert alert-warning">
                             <strong>@item.ItemName:</strong>
-                            Low stock! Available quantity: @item.Quantity.
+                            Low stock!
+                            Available quantity: @item.QuantityInStock
                         </div>
                     }
                 }
             }
+            else if (!activeItems.Any())
+            {
+                <div class="alert alert-info">
+                    No active inventory items.
+                </div>
+            }
             else
             {
-                <div class="alert alert-success mb-0">
+                <div class="alert alert-success">
                     All inventory items have sufficient stock.
                 </div>
             }
 
-            <small class="text-primary mt-3">
+            <small class="text-primary">
                 Click to view Low Stock Report →
             </small>
 
         </div>
-
     </a>
 
     <!-- Quick Actions -->
@@ -115,47 +125,45 @@
 
         <h5 class="mb-3">Quick Actions</h5>
 
-        <a asp-controller="Inventory"
-           asp-action="Create"
-           class="btn btn-primary">
-             Add New Item
-        </a>
+        <div class="quick-actions">
 
-        <a asp-controller="Inventory"
-           asp-action="ViewInventory"
-           class="btn btn-outline-primary">
-            View Inventory
-        </a>
+            <a asp-controller="Inventory"
+               asp-action="Create"
+               class="btn-primary">
+                Add New Item
+            </a>
 
-        <a asp-controller="Inventory"
-           asp-action="StockMovement"
-           class="btn btn-primary">
-            Stock Movement
-        </a>
+            <a asp-controller="Inventory"
+               asp-action="ViewInventory"
+               class="btn-outline">
+                View Inventory
+            </a>
 
-        <a asp-controller="Inventory"
-           asp-action="Edit"
-           class="btn btn-outline-primary">
-           Update Inventory
-       </a>
+            <a asp-controller="Inventory"
+               asp-action="StockMovement"
+               class="btn-primary">
+                Stock Movement
+            </a>
 
-        <a asp-controller="Inventory"
-           asp-action="Reports"
-           class="btn btn-primary">
-            Reports
-        </a>
+            <a asp-controller="Inventory"
+               asp-action="ViewInventory"
+               class="btn-outline">
+                Update Inventory
+            </a>
 
-        <!----<a asp-controller="Inventory"
-           asp-action="LowStock"
-           class="btn btn-outline-primary">
-            Low Stock Alerts
-        </a>-->
-           
+            <a asp-controller="Inventory"
+               asp-action="Reports"
+               class="btn-primary">
+                Reports
+            </a>
+
+        </div>
+
     </div>
 
-    
+    @* </div> *@
 
-    <!-- Recent Stock Movement -->
+    <!-- Recent Stock Movements -->
     <div class="card shadow-sm border-0 mt-4 p-4">
 
         <h5>Recent Stock Movements</h5>
@@ -174,11 +182,34 @@
                 </thead>
 
                 <tbody>
-                    <tr>
-                        <td colspan="4" class="text-center text-muted">
-                            No stock movements recorded yet.
-                        </td>
-                    </tr>
+
+                    @foreach (var transaction in transactions)
+                    {
+                        <tr>
+                            <td>@transaction.ItemName</td>
+
+                            <td>
+                                @(transaction.TransactionType == "IN"
+                                    ? "Stock In" : "Stock Out")
+                            </td>
+
+                            <td>@transaction.Quantity</td>
+
+                            <td>
+                                @transaction.TransactionDate.ToString("dd MMM yyyy")
+                            </td>
+                        </tr>
+                    }
+
+                    @if (!transactions.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">
+                                No stock movements recorded yet.
+                            </td>
+                        </tr>
+                    }
+
                 </tbody>
 
             </table>
@@ -187,4 +218,6 @@
 
     </div>
 
+@* </div> *@
+    </div>
 </div>

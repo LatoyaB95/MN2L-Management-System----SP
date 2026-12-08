@@ -1,67 +1,91 @@
 ﻿@model MN2LManagementSystem.Models.InventoryTransaction
+
 @{
     ViewData["Title"] = "Stock Movement";
+
+    var items = ViewBag.InventoryItems
+        as IEnumerable<MN2LManagementSystem.Models.Inventory>
+        ?? new List<MN2LManagementSystem.Models.Inventory>();
 }
 
-<div class="container-mt-4">
-    <h2>Stock Movement </h2>
+<div class="container mt-4">
+    <div class="card">
+
+
+    <h2>Stock Movement</h2>
 
     <p class="text-muted">
-        Record inventory items received or issued by the institution.
+        Record stock in and stock out transactions.
     </p>
+
     <div class="card shadow-sm p-4 mt-4">
 
         <form asp-controller="Inventory"
               asp-action="StockMovement"
               method="post">
 
-              @Html.AntiForgeryToken()
+            <div asp-validation-summary="All"
+                 class="text-danger"></div>
 
             <div class="mb-3">
-                <label asp-for="InventoryId" class="form-label">Item Name</label>
-                <select asp-for="InventoryId" class="form-select">
-                    <option value="">Select an inventory item</option>
+                <label class="form-label">Inventory Item</label>
 
-                    @foreach (var item in ViewBag.InventoryItems)
+                <select asp-for="ItemID" class="form-select">
+
+                    <option value="">Select Item</option>
+
+                    @foreach (var item in items)
                     {
-                        <option value="@item.Id">
-                            @item.ItemName (Available: @item.Quantity)
+                        <option value="@item.ItemID">
+                            @item.ItemName
+                            (Available: @item.QuantityInStock)
                         </option>
                     }
-                </select> 
-                <span asp-validation-for="InventoryId" class="text-danger"></span>
-            </div>
 
-            <div class="mb-3">
-                <label asp-for="TransactionType" class="form-label">Transaction Type </label>
-                <select asp-for="TransactionType" class="form-select">
-                    <option value="">Select transaction type </option>
-                    <option value="Stock In">Stock In</option>
-                    <option value="Stock Out">Stock Out</option>
                 </select>
-                <span asp-validation-for="TransactionType" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="Quantity" class="form-label">Quantity</label>
-                <input asp-for="Quantity" type="number" class="form-control"
-                       placeholder="Enter quantity" />
-                <span asp-validation-for="Quantity" class="text-danger"></span>
+                <label class="form-label">Transaction Type</label>
+
+                <select asp-for="TransactionType"
+                        class="form-select">
+
+                    <option value="">Select Transaction Type</option>
+                    <option value="IN">Stock In</option>
+                    <option value="OUT">Stock Out</option>
+
+                </select>
             </div>
 
             <div class="mb-3">
-                <label asp-for="TransactionDate" class="form-label">Transaction Date</label>
-                <input asp-for="TransactionDate" type="date" class="form-control" />
-                <span asp-validation-for="TransactionDate" class="text-danger"></span>
+                <label class="form-label">Quantity</label>
 
+                <input asp-for="Quantity"
+                       class="form-control"
+                       min="1" />
             </div>
 
-            <button type="submit" class="btn btn-primary">Record Transaction</button>
+            <div class="mb-3">
+                <label class="form-label">Remarks</label>
+
+                <textarea asp-for="Remarks"
+                          class="form-control"
+                          rows="3"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Record Transaction
+            </button>
 
             <a asp-controller="Inventory"
-            asp-action="Index"
-            class="btn btn-secondary">Cancel</a>
+               asp-action="Index"
+               class="btn btn-secondary">
+                Cancel
+            </a>
 
         </form>
+
+    </div>
     </div>
 </div>

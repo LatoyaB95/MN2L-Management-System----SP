@@ -1,9 +1,11 @@
 ﻿@model MN2LManagementSystem.Models.Inventory
+
 @{
     ViewData["Title"] = "Edit Inventory Item";
 }
 
 <div class="container mt-4">
+    <div class="card"> 
 
     <h2>Edit Inventory Item</h2>
 
@@ -17,56 +19,61 @@
               asp-action="Edit"
               method="post">
 
-            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="All"
+                 class="text-danger"></div>
+
+            <input type="hidden" asp-for="ItemID" />
 
             <div class="mb-3">
-                <label asp-for="ItemName" class="form-label">
-                    Item Name
-                </label>
-                <input asp-for="ItemName" class="form-control" />
-                <span asp-validation-for="ItemName"
-                      class="text-danger"></span>
+                <label class="form-label">Item Name</label>
+                <input asp-for="ItemName"
+                       class="form-control" />
             </div>
 
             <div class="mb-3">
-                <label asp-for="ItemCode" class="form-label">
-                    Item Code
-                </label>
-                <input asp-for="ItemCode" class="form-control" />
-                <span asp-validation-for="ItemCode"
-                      class="text-danger"></span>
+                <label class="form-label">Category</label>
+                <select asp-for="CategoryID"
+                        asp-items="ViewBag.Categories"
+                        class="form-select">
+                    <option value="">Select Category</option>
+                </select>
             </div>
 
             <div class="mb-3">
-                <label asp-for="Category" class="form-label">
-                    Category
-                </label>
-                <input asp-for="Category" class="form-control" />
+                <label class="form-label">Description</label>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="3"></textarea>
             </div>
 
             <div class="mb-3">
-                <label asp-for="Quantity" class="form-label">
-                    Quantity
-                </label>
-                <input asp-for="Quantity" type="number"
-                       class="form-control" min="0" />
-                <span asp-validation-for="Quantity"
-                      class="text-danger"></span>
+                <label class="form-label">Quantity</label>
+                <input asp-for="QuantityInStock"
+                       class="form-control"
+                       readonly />
             </div>
 
             <div class="mb-3">
-                <label asp-for="Unit" class="form-label">
-                    Unit
-                </label>
-                <input asp-for="Unit" class="form-control" />
+                <label class="form-label">Unit</label>
+                <input asp-for="UnitOfMeasure"
+                       class="form-control" />
             </div>
 
             <div class="mb-3">
-                <label asp-for="MinimumStockLevel" class="form-label">
-                    Minimum Stock Level
+                <label class="form-label">Minimum Stock Level</label>
+                <input asp-for="ReorderLevel"
+                       class="form-control"
+                       min="0" />
+            </div>
+
+            <div class="form-check mb-3">
+                <input asp-for="IsActive"
+                       class="form-check-input" />
+
+                <label asp-for="IsActive"
+                       class="form-check-label">
+                    Active Item
                 </label>
-                <input asp-for="MinimumStockLevel" type="number"
-                       class="form-control" min="0" />
             </div>
 
             <button type="submit" class="btn btn-primary">
@@ -74,7 +81,7 @@
             </button>
 
             <a asp-controller="Inventory"
-               asp-action="Index"
+               asp-action="ViewInventory"
                class="btn btn-secondary">
                 Cancel
             </a>
@@ -82,6 +89,8 @@
         </form>
 
     </div>
+   
+
+  </div>
 
 </div>
-

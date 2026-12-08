@@ -4,16 +4,30 @@ namespace MN2LManagementSystem.Models
 {
     public class Inventory
     {
-        public int Id { get; set; }
+        public int ItemID { get; set; }
+
+        [Range(1, int.MaxValue)]
+        public int CategoryID { get; set; }
+
         [Required]
         public string ItemName { get; set; } = string.Empty;
-        [Required]
-        public string ItemCode { get; set; } = string.Empty;
-        public string? Category { get; set; }
-        [Required]
-        public int Quantity { get; set; }
-        public string? Unit {  get; set; } 
-        public int MinimumStockLevel { get; set; }
 
+        public string? Description { get; set; }
+
+        [Range(0, int.MaxValue)]
+        public int QuantityInStock { get; set; }
+
+        [Required]
+        public string UnitOfMeasure { get; set; } = string.Empty;
+
+        [Range(0, int.MaxValue)]
+        public int ReorderLevel { get; set; }
+
+        public bool IsActive { get; set; } = true;
+
+        public DateTime LastUpdated { get; set; }
+
+        public string? CategoryName { get; set; }
     }
 }
+
