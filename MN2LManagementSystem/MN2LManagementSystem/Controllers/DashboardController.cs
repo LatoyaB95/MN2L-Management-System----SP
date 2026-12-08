@@ -11,7 +11,8 @@ namespace MN2LManagementSystem.Controllers
     {
         private readonly MySqlDataSource _dataSource;
 
-        public DashboardController(MySqlDataSource dataSource)
+        public DashboardController(
+            MySqlDataSource dataSource)
         {
             _dataSource = dataSource;
         }
@@ -24,7 +25,6 @@ namespace MN2LManagementSystem.Controllers
             RequesterDashboardViewModel model =
                 new RequesterDashboardViewModel();
 
-            // Get the logged-in user's information
             string userID = User.FindFirstValue(
                 ClaimTypes.NameIdentifier) ?? "";
 
@@ -34,15 +34,16 @@ namespace MN2LManagementSystem.Controllers
             using (MySqlConnection connection =
                 _dataSource.OpenConnection())
             {
-                // Retrieve dashboard statistics
                 string statisticsQuery = @"
-                    SELECT StatusID, COUNT(*) AS RequestCount
+                    SELECT StatusID,
+                           COUNT(*) AS RequestCount
                     FROM requests
                     WHERE RequesterID = @UserID
                     GROUP BY StatusID";
 
                 using (MySqlCommand command =
-                    new MySqlCommand(statisticsQuery, connection))
+                    new MySqlCommand(
+                        statisticsQuery, connection))
                 {
                     command.Parameters.AddWithValue(
                         "@UserID", userID);
@@ -76,10 +77,11 @@ namespace MN2LManagementSystem.Controllers
                     }
                 }
 
-                // Retrieve the five most recent requests
                 string recentQuery = @"
-                    SELECT r.RequestID, r.RequestTitle,
-                           c.CategoryName, r.DateSubmitted,
+                    SELECT r.RequestID,
+                           r.RequestTitle,
+                           c.CategoryName,
+                           r.DateSubmitted,
                            s.StatusName
                     FROM requests r
                     INNER JOIN request_categories c
@@ -92,7 +94,8 @@ namespace MN2LManagementSystem.Controllers
                     LIMIT 5";
 
                 using (MySqlCommand command =
-                    new MySqlCommand(recentQuery, connection))
+                    new MySqlCommand(
+                        recentQuery, connection))
                 {
                     command.Parameters.AddWithValue(
                         "@UserID", userID);
@@ -134,12 +137,17 @@ namespace MN2LManagementSystem.Controllers
         [Authorize(Roles = "Facilities")]
         public IActionResult Facilities()
         {
-            var requests = FacilitiesController.GetRequests();
+            var requests =
+                FacilitiesController.GetRequests(
+                    _dataSource);
 
             ViewBag.TotalRequests = requests.Count;
 
-            ViewBag.Received = requests
-                .Count(r => r.Status == "Received");
+            ViewBag.Pending = requests
+                .Count(r => r.Status == "Pending");
+
+            // Maintain existing dashboard compatibility
+            ViewBag.Received = ViewBag.Pending;
 
             ViewBag.Assigned = requests
                 .Count(r => r.Status == "Assigned");
@@ -150,7 +158,12 @@ namespace MN2LManagementSystem.Controllers
             ViewBag.Completed = requests
                 .Count(r => r.Status == "Completed");
 
-            // Retrieve the five most recent requests
+            ViewBag.Rejected = requests
+                .Count(r => r.Status == "Rejected");
+
+            ViewBag.Cancelled = requests
+                .Count(r => r.Status == "Cancelled");
+
             var recentRequests = requests
                 .OrderByDescending(r => r.DateSubmitted)
                 .ThenByDescending(r => r.Id)

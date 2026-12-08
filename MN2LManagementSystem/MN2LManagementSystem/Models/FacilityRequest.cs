@@ -6,6 +6,16 @@ namespace MN2LManagementSystem.Models
     {
         public int Id { get; set; }
 
+        public int RequesterId { get; set; }
+
+        public int CategoryId { get; set; }
+
+        public int PriorityId { get; set; }
+
+        public int StatusId { get; set; }
+
+        public int? AssignedToUserId { get; set; }
+
         public string ReferenceNumber { get; set; } = "";
 
         public string RequesterName { get; set; } = "";
@@ -22,14 +32,17 @@ namespace MN2LManagementSystem.Models
 
         public string Priority { get; set; } = "Normal";
 
-        public string Status { get; set; } = "Received";
+        public string Status { get; set; } = "Pending";
 
         public string AssignedTo { get; set; } = "";
 
         public string Comments { get; set; } = "";
 
-        public DateTime DateSubmitted { get; set; }
-            = DateTime.Now;
+        public string CompletionRemarks { get; set; } = "";
+
+        public DateTime DateSubmitted { get; set; } = DateTime.Now;
+
+        public DateTime LastUpdated { get; set; }
 
         public DateTime? DateCompleted { get; set; }
     }
