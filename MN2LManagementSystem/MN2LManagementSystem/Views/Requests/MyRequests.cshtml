@@ -1,6 +1,45 @@
-﻿@{
+﻿@model List<MN2LManagementSystem.Models.MyRequestViewModel>
+
+@{
     ViewData["Title"] = "My Requests";
     Layout = "_Layout";
+
+    int pending = 0;
+    int inProgress = 0;
+    int completed = 0;
+
+    List<string> categories = new List<string>();
+    List<string> statuses = new List<string>();
+
+    // Calculate request totals and filter options
+    foreach (var request in Model)
+    {
+        if (request.StatusName == "Pending")
+        {
+            pending++;
+        }
+        else if (request.StatusName == "In Progress")
+        {
+            inProgress++;
+        }
+        else if (request.StatusName == "Completed")
+        {
+            completed++;
+        }
+
+        if (!categories.Contains(request.CategoryName))
+        {
+            categories.Add(request.CategoryName);
+        }
+
+        if (!statuses.Contains(request.StatusName))
+        {
+            statuses.Add(request.StatusName);
+        }
+    }
+
+    categories.Sort();
+    statuses.Sort();
 }
 
 <div class="dashboard-layout">
@@ -36,10 +75,16 @@
                 My Profile
             </a>
 
-            <a asp-controller="Account"
-               asp-action="Login">
-                Logout
-            </a>
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                <button type="submit"
+                        class="logout-button">
+                    Logout
+                </button>
+
+            </form>
 
         </nav>
 
@@ -76,22 +121,22 @@
 
             <div class="stat-card stat-total">
                 <p>Total Requests</p>
-                <h2>12</h2>
+                <h2>@Model.Count</h2>
             </div>
 
             <div class="stat-card stat-pending">
                 <p>Pending Requests</p>
-                <h2>3</h2>
+                <h2>@pending</h2>
             </div>
 
             <div class="stat-card stat-progress">
                 <p>In Progress</p>
-                <h2>2</h2>
+                <h2>@inProgress</h2>
             </div>
 
             <div class="stat-card stat-completed">
                 <p>Completed</p>
-                <h2>7</h2>
+                <h2>@completed</h2>
             </div>
 
         </div>
@@ -128,25 +173,16 @@
                     <select id="categoryFilter"
                             class="form-control">
 
-                        <option value="">All Categories</option>
+                        <option value="">
+                            All Categories
+                        </option>
 
-                        <option>Maintenance and Repairs</option>
-
-                        <option>Grounds Maintenance</option>
-
-                        <option>Cleaning and Sanitation</option>
-
-                        <option>Transportation</option>
-
-                        <option>Safety and Security Services</option>
-
-                        <option>Drinking Water</option>
-
-                        <option>Stationery and Office Supplies</option>
-
-                        <option>Tea and Refreshment Supplies</option>
-
-                        <option>Other Facilities Services</option>
+                        @foreach (string category in categories)
+                        {
+                            <option value="@category">
+                                @category
+                            </option>
+                        }
 
                     </select>
 
@@ -161,10 +197,16 @@
                     <select id="statusFilter"
                             class="form-control">
 
-                        <option value="">All Statuses</option>
-                        <option>Pending</option>
-                        <option>In Progress</option>
-                        <option>Completed</option>
+                        <option value="">
+                            All Statuses
+                        </option>
+
+                        @foreach (string status in statuses)
+                        {
+                            <option value="@status">
+                                @status
+                            </option>
+                        }
 
                     </select>
 
@@ -201,150 +243,45 @@
 
                     <tbody>
 
-                        <tr>
-                            <td>REQ-001</td>
-                            <td>Drinking Water</td>
-                            <td>Drinking Water</td>
-                            <td>Dec 2, 2026</td>
+                        @foreach (var request in Model)
+                        {
+                            <tr>
 
-                            <td>
-                                <span class="request-priority normal">
-                                    Normal
-                                </span>
-                            </td>
+                                <td>
+                                    REQ-@request.RequestID.ToString("D3")
+                                </td>
 
-                            <td>
-                                <span class="request-status pending">
-                                    Pending
-                                </span>
-                            </td>
+                                <td>@request.RequestTitle</td>
 
-                            <td>
-                                <a asp-controller="Requests"
-                                   asp-action="Details"
-                                   asp-route-id="1"
-                                   class="btn-view">
-                                    View Details
-                                </a>
-                            </td>
+                                <td>@request.CategoryName</td>
 
-                        </tr>
+                                <td>
+                                    @request.DateSubmitted.ToString("MMM d, yyyy")
+                                </td>
 
-                        <tr>
-                            <td>REQ-002</td>
-                            <td>Air Conditioner Not Working</td>
-                            <td>Maintenance and Repairs</td>
-                            <td>Dec 1, 2026</td>
+                                <td>
+                                    <span class="request-priority @request.PriorityName.ToLower()">
+                                        @request.PriorityName
+                                    </span>
+                                </td>
 
-                            <td>
-                                <span class="request-priority high">
-                                    High
-                                </span>
-                            </td>
+                                <td>
+                                    <span class="request-status @request.StatusName.ToLower().Replace(" ", "-")">
+                                        @request.StatusName
+                                    </span>
+                                </td>
 
-                            <td>
-                                <span class="request-status in-progress">
-                                    In Progress
-                                </span>
-                            </td>
+                                <td>
+                                    <a asp-controller="Requests"
+                                       asp-action="Details"
+                                       asp-route-id="@request.RequestID"
+                                       class="btn-view">
+                                        View Details
+                                    </a>
+                                </td>
 
-                            <td>
-                                <a asp-controller="Requests"
-                                   asp-action="Details"
-                                   asp-route-id="2"
-                                   class="btn-view">
-                                    View Details
-                                </a>
-                            </td>
-
-                        </tr>
-
-                        <tr>
-                            <td>REQ-003</td>
-                            <td>Printing Paper</td>
-                            <td>Stationery and Office Supplies</td>
-                            <td>Nov 30, 2026</td>
-
-                            <td>
-                                <span class="request-priority normal">
-                                    Normal
-                                </span>
-                            </td>
-
-                            <td>
-                                <span class="request-status completed">
-                                    Completed
-                                </span>
-                            </td>
-
-                            <td>
-                                <a asp-controller="Requests"
-                                   asp-action="Details"
-                                   asp-route-id="3"
-                                   class="btn-view">
-                                    View Details
-                                </a>
-                            </td>
-
-                        </tr>
-
-                        <tr>
-                            <td>REQ-004</td>
-                            <td>Cleaning Supplies</td>
-                            <td>Cleaning and Sanitation</td>
-                            <td>Nov 28, 2026</td>
-
-                            <td>
-                                <span class="request-priority low">
-                                    Low
-                                </span>
-                            </td>
-
-                            <td>
-                                <span class="request-status completed">
-                                    Completed
-                                </span>
-                            </td>
-
-                            <td>
-                                <a asp-controller="Requests"
-                                   asp-action="Details"
-                                   asp-route-id="4"
-                                   class="btn-view">
-                                    View Details
-                                </a>
-                            </td>
-
-                        </tr>
-
-                        <tr>
-                            <td>REQ-005</td>
-                            <td>Tea Supplies</td>
-                            <td>Tea and Refreshment Supplies</td>
-                            <td>Nov 27, 2026</td>
-
-                            <td>
-                                <span class="request-priority normal">
-                                    Normal
-                                </span>
-                            </td>
-
-                            <td>
-                                <span class="request-status pending">
-                                    Pending
-                                </span>
-                            </td>
-
-                            <td>
-                                <a asp-controller="Requests"
-                                   asp-action="Details"
-                                   asp-route-id="5"
-                                   class="btn-view">
-                                    View Details
-                                </a>
-                            </td>
-
-                        </tr>
+                            </tr>
+                        }
 
                     </tbody>
 
@@ -352,15 +289,32 @@
 
             </div>
 
+            <!-- EMPTY STATE -->
+
             <div id="noRequests"
                  class="empty-state"
                  hidden>
 
                 <h3>No requests found</h3>
 
-                <p>
-                    Try changing your search or filter options.
-                </p>
+                @if (Model.Count == 0)
+                {
+                    <p>
+                        You have not submitted any requests yet.
+                    </p>
+
+                    <a asp-controller="Requests"
+                       asp-action="Create"
+                       class="btn-primary">
+                        Submit a Request
+                    </a>
+                }
+                else
+                {
+                    <p>
+                        Try changing your search or filter options.
+                    </p>
+                }
 
             </div>
 
@@ -368,7 +322,7 @@
 
                 <p id="requestCount"
                    aria-live="polite">
-                    Showing 5 sample requests
+                    Showing @Model.Count requests
                 </p>
 
             </div>
@@ -429,7 +383,7 @@
         });
 
         document.getElementById("requestCount").textContent =
-            "Showing " + visibleCount + " of " + rows.length + " sample requests";
+            "Showing " + visibleCount + " of " + rows.length + " requests";
 
         document.getElementById("noRequests").hidden =
             visibleCount !== 0;
@@ -452,5 +406,7 @@
 
     });
 
-</script>
+    // Display the correct request count when the page loads
+    filterRequests();
 
+</script>

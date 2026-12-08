@@ -1,24 +1,502 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Security.Claims;
+using MySqlConnector;
+using MN2LManagementSystem.Models;
 
 namespace MN2LManagementSystem.Controllers
 {
     public class RequestsController : Controller
     {
+        private readonly MySqlDataSource _dataSource;
+
+        public RequestsController(MySqlDataSource dataSource)
+        {
+            _dataSource = dataSource;
+        }
+
         public IActionResult Index()
         {
             return View();
         }
+
+        // Display the new request form
+        [HttpGet]
+        [Authorize(Roles = "Requester")]
         public IActionResult Create()
         {
-            return View();
+            CreateRequestViewModel model =
+                new CreateRequestViewModel();
+
+            LoadFormData(model);
+
+            return View(model);
         }
+
+        [HttpPost]
+        [Authorize(Roles = "Requester")]
+        [ValidateAntiForgeryToken]
+        public IActionResult Create(CreateRequestViewModel model)
+        {
+            // Retrieve the logged-in user's ID
+            string userID =
+                User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+
+            // Reload requester information and dropdown lists
+            LoadFormData(model);
+
+            // Check that the selected category is valid
+            bool validCategory = false;
+
+            foreach (SelectListItem category in model.Categories)
+            {
+                if (category.Value == model.CategoryID.ToString())
+                {
+                    validCategory = true;
+                }
+            }
+
+            if (!validCategory)
+            {
+                ModelState.AddModelError("CategoryID",
+                    "Please select a valid request category.");
+            }
+
+            // Check that the selected priority is valid
+            bool validPriority = false;
+
+            foreach (SelectListItem priority in model.Priorities)
+            {
+                if (priority.Value == model.PriorityID.ToString())
+                {
+                    validPriority = true;
+                }
+            }
+
+            if (!validPriority)
+            {
+                ModelState.AddModelError("PriorityID",
+                    "Please select a valid priority level.");
+            }
+
+            // Validate the form
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            // Save the request to the database
+            using (MySqlConnection connection =
+                _dataSource.CreateConnection())
+            {
+                connection.Open();
+
+                string query = @"INSERT INTO requests
+                        (RequesterID, CategoryID,
+                         StatusID, PriorityID,
+                         RequestTitle, Description,
+                         Location)
+                        VALUES
+                        (@RequesterID, @CategoryID,
+                         @StatusID, @PriorityID,
+                         @RequestTitle, @Description,
+                         @Location)";
+
+                using (MySqlCommand command =
+                    new MySqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue(
+                        "@RequesterID", userID);
+
+                    command.Parameters.AddWithValue(
+                        "@CategoryID", model.CategoryID);
+
+                    command.Parameters.AddWithValue(
+                        "@StatusID", 1);
+
+                    command.Parameters.AddWithValue(
+                        "@PriorityID", model.PriorityID);
+
+                    command.Parameters.AddWithValue(
+                        "@RequestTitle", model.RequestTitle.Trim());
+
+                    command.Parameters.AddWithValue(
+                        "@Description", model.Description.Trim());
+
+                    command.Parameters.AddWithValue(
+                        "@Location", model.Location.Trim());
+
+                    command.ExecuteNonQuery();
+                }
+            }
+
+            // Display confirmation message
+            TempData["SuccessMessage"] =
+                "Your request was submitted successfully.";
+
+            return RedirectToAction("Create");
+        }
+
+
+        // Retrieve information needed for the request form
+        private void LoadFormData(CreateRequestViewModel model)
+        {
+            string userID =
+                User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+
+            using (MySqlConnection connection =
+                _dataSource.CreateConnection())
+            {
+                connection.Open();
+
+                // Retrieve requester information
+                string userQuery = @"SELECT u.FirstName,
+                                     u.LastName,
+                                     d.DepartmentName
+                                     FROM users u
+                                     INNER JOIN departments d
+                                     ON u.DepartmentID = d.DepartmentID
+                                     WHERE u.UserID = @UserID";
+
+                using (MySqlCommand command =
+                    new MySqlCommand(userQuery, connection))
+                {
+                    command.Parameters.AddWithValue(
+                        "@UserID", userID);
+
+                    using (MySqlDataReader reader =
+                        command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            model.RequesterName =
+                                reader["FirstName"].ToString()
+                                + " " +
+                                reader["LastName"].ToString();
+
+                            model.Department =
+                                reader["DepartmentName"].ToString() ?? "";
+                        }
+                    }
+                }
+
+                // Retrieve active request categories
+                model.Categories.Clear();
+
+                string categoryQuery = @"SELECT CategoryID,
+                                         CategoryName
+                                         FROM request_categories
+                                         WHERE IsActive = 1
+                                         ORDER BY CategoryID";
+
+                using (MySqlCommand command =
+                    new MySqlCommand(categoryQuery, connection))
+                {
+                    using (MySqlDataReader reader =
+                        command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            SelectListItem category =
+                                new SelectListItem();
+
+                            category.Value =
+                                reader["CategoryID"].ToString();
+
+                            category.Text =
+                                reader["CategoryName"].ToString();
+
+                            model.Categories.Add(category);
+                        }
+                    }
+                }
+
+                // Retrieve priority levels
+                model.Priorities.Clear();
+
+                string priorityQuery = @"SELECT PriorityID,
+                                         PriorityName
+                                         FROM priorities
+                                         ORDER BY PriorityID";
+
+                using (MySqlCommand command =
+                    new MySqlCommand(priorityQuery, connection))
+                {
+                    using (MySqlDataReader reader =
+                        command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            SelectListItem priority =
+                                new SelectListItem();
+
+                            priority.Value =
+                                reader["PriorityID"].ToString();
+
+                            priority.Text =
+                                reader["PriorityName"].ToString();
+
+                            model.Priorities.Add(priority);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Display requests belonging to the logged-in requester
+        [Authorize(Roles = "Requester")]
         public IActionResult MyRequests()
         {
-            return View();
+            string userID =
+                User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+
+            List<MyRequestViewModel> requests =
+                new List<MyRequestViewModel>();
+
+            using (MySqlConnection connection =
+                _dataSource.CreateConnection())
+            {
+                connection.Open();
+
+                string query = @"SELECT r.RequestID,
+                         r.RequestTitle,
+                         c.CategoryName,
+                         p.PriorityName,
+                         s.StatusName,
+                         r.DateSubmitted
+                         FROM requests r
+                         INNER JOIN request_categories c
+                         ON r.CategoryID = c.CategoryID
+                         INNER JOIN priorities p
+                         ON r.PriorityID = p.PriorityID
+                         INNER JOIN request_statuses s
+                         ON r.StatusID = s.StatusID
+                         WHERE r.RequesterID = @UserID
+                         ORDER BY r.DateSubmitted DESC,
+                         r.RequestID DESC";
+
+                using (MySqlCommand command =
+                    new MySqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue(
+                        "@UserID", userID);
+
+                    using (MySqlDataReader reader =
+                        command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            MyRequestViewModel request =
+                                new MyRequestViewModel();
+
+                            request.RequestID =
+                                Convert.ToInt32(reader["RequestID"]);
+
+                            request.RequestTitle =
+                                reader["RequestTitle"].ToString() ?? "";
+
+                            request.CategoryName =
+                                reader["CategoryName"].ToString() ?? "";
+
+                            request.PriorityName =
+                                reader["PriorityName"].ToString() ?? "";
+
+                            request.StatusName =
+                                reader["StatusName"].ToString() ?? "";
+
+                            request.DateSubmitted =
+                                Convert.ToDateTime(reader["DateSubmitted"]);
+
+                            requests.Add(request);
+                        }
+                    }
+                }
+            }
+
+            return View(requests);
         }
-        public IActionResult Details()
+
+        // Display information for the selected request
+        [Authorize(Roles = "Requester")]
+        public IActionResult Details(int id)
         {
-            return View();
+            string userID =
+                User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+
+            RequestDetailsViewModel model =
+                new RequestDetailsViewModel();
+
+            using (MySqlConnection connection =
+                _dataSource.CreateConnection())
+            {
+                connection.Open();
+
+                // Retrieve the selected request
+                string query = @"SELECT r.RequestID,
+                         r.RequestTitle,
+                         r.Description,
+                         r.Location,
+                         r.StatusID,
+                         r.DateSubmitted,
+                         r.LastUpdated,
+                         r.DateCompleted,
+                         r.CompletionRemarks,
+                         u.FirstName,
+                         u.LastName,
+                         d.DepartmentName,
+                         c.CategoryName,
+                         p.PriorityName,
+                         s.StatusName,
+                         CONCAT(a.FirstName, ' ',
+                         a.LastName) AS AssignedTo
+                         FROM requests r
+                         INNER JOIN users u
+                         ON r.RequesterID = u.UserID
+                         INNER JOIN departments d
+                         ON u.DepartmentID = d.DepartmentID
+                         INNER JOIN request_categories c
+                         ON r.CategoryID = c.CategoryID
+                         INNER JOIN priorities p
+                         ON r.PriorityID = p.PriorityID
+                         INNER JOIN request_statuses s
+                         ON r.StatusID = s.StatusID
+                         LEFT JOIN users a
+                         ON r.AssignedToUserID = a.UserID
+                         WHERE r.RequestID = @RequestID
+                         AND r.RequesterID = @UserID";
+
+                using (MySqlCommand command =
+                    new MySqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue(
+                        "@RequestID", id);
+
+                    command.Parameters.AddWithValue(
+                        "@UserID", userID);
+
+                    using (MySqlDataReader reader =
+                        command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            model.RequestID =
+                                Convert.ToInt32(reader["RequestID"]);
+
+                            model.RequestTitle =
+                                reader["RequestTitle"].ToString() ?? "";
+
+                            model.RequesterName =
+                                reader["FirstName"].ToString()
+                                + " " +
+                                reader["LastName"].ToString();
+
+                            model.DepartmentName =
+                                reader["DepartmentName"].ToString() ?? "";
+
+                            model.CategoryName =
+                                reader["CategoryName"].ToString() ?? "";
+
+                            model.Location =
+                                reader["Location"].ToString() ?? "";
+
+                            model.PriorityName =
+                                reader["PriorityName"].ToString() ?? "";
+
+                            model.StatusID =
+                                Convert.ToInt32(reader["StatusID"]);
+
+                            model.StatusName =
+                                reader["StatusName"].ToString() ?? "";
+
+                            model.Description =
+                                reader["Description"].ToString() ?? "";
+
+                            model.DateSubmitted =
+                                Convert.ToDateTime(reader["DateSubmitted"]);
+
+                            model.LastUpdated =
+                                Convert.ToDateTime(reader["LastUpdated"]);
+
+                            if (reader["AssignedTo"] == DBNull.Value)
+                            {
+                                model.AssignedTo = "Not yet assigned";
+                            }
+                            else
+                            {
+                                model.AssignedTo =
+                                    reader["AssignedTo"].ToString() ?? "";
+                            }
+
+                            if (reader["DateCompleted"] != DBNull.Value)
+                            {
+                                model.DateCompleted =
+                                    Convert.ToDateTime(
+                                        reader["DateCompleted"]);
+                            }
+
+                            model.CompletionRemarks =
+                                reader["CompletionRemarks"].ToString() ?? "";
+                        }
+                        else
+                        {
+                            return NotFound();
+                        }
+                    }
+                }
+
+                // Retrieve request activity history
+                string historyQuery = @"SELECT h.DateUpdated,
+                                h.Remarks,
+                                s.StatusName,
+                                u.FirstName,
+                                u.LastName
+                                FROM request_history h
+                                INNER JOIN users u
+                                ON h.UpdatedByUserID = u.UserID
+                                LEFT JOIN request_statuses s
+                                ON h.NewStatusID = s.StatusID
+                                WHERE h.RequestID = @RequestID
+                                ORDER BY h.DateUpdated DESC,
+                                h.HistoryID DESC";
+
+                using (MySqlCommand command =
+                    new MySqlCommand(historyQuery, connection))
+                {
+                    command.Parameters.AddWithValue(
+                        "@RequestID", id);
+
+                    using (MySqlDataReader reader =
+                        command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            RequestActivity activity =
+                                new RequestActivity();
+
+                            activity.StatusName =
+                                reader["StatusName"].ToString() ?? "";
+
+                            activity.UpdatedBy =
+                                reader["FirstName"].ToString()
+                                + " " +
+                                reader["LastName"].ToString();
+
+                            activity.Remarks =
+                                reader["Remarks"].ToString() ?? "";
+
+                            activity.DateUpdated =
+                                Convert.ToDateTime(
+                                    reader["DateUpdated"]);
+
+                            model.Activities.Add(activity);
+                        }
+                    }
+                }
+            }
+
+            return View(model);
         }
     }
 }

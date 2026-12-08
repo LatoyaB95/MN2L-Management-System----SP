@@ -1,4 +1,6 @@
-﻿@{
+﻿@model MN2LManagementSystem.Models.CreateRequestViewModel
+
+@{
     ViewData["Title"] = "Submit New Request";
     Layout = "_Layout";
 }
@@ -35,10 +37,15 @@
                 My Profile
             </a>
 
-            <a asp-controller="Account"
-               asp-action="Login">
-                Logout
-            </a>
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                <button type="submit" class="logout-button">
+                    Logout
+                </button>
+
+            </form>
 
         </nav>
 
@@ -59,8 +66,21 @@
         </div>
 
         <div class="dashboard-panel request-form">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="success-message" role="status">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
 
-            <form id="newRequestForm">
+            <form asp-controller="Requests"
+                  asp-action="Create"
+                  method="post"
+                  id="newRequestForm">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger">
+                </div>
 
                 <!-- REQUESTER INFORMATION -->
 
@@ -72,7 +92,8 @@
                         Your information will be automatically
                         retrieved from your account.
                         Fields marked with an asterisk
-                        (<span class="required-star">*</span>) are required.
+                        (<span class="required-star">*</span>)
+                        are required.
                     </p>
 
                     <div class="form-grid">
@@ -85,9 +106,8 @@
 
                             <input type="text"
                                    id="RequesterName"
-                                   name="RequesterName"
                                    class="form-control"
-                                   value="Staff Member"
+                                   value="@Model.RequesterName"
                                    readonly />
 
                         </div>
@@ -100,9 +120,8 @@
 
                             <input type="text"
                                    id="Department"
-                                   name="Department"
                                    class="form-control"
-                                   value="Library"
+                                   value="@Model.Department"
                                    readonly />
 
                         </div>
@@ -123,12 +142,13 @@
 
                     <div class="form-group">
 
-                        <label for="Category">
-                            Request Category <span class="required-star"></span>
+                        <label asp-for="CategoryID">
+                            Request Category
+                            <span class="required-star">*</span>
                         </label>
 
-                        <select id="Category"
-                                name="Category"
+                        <select asp-for="CategoryID"
+                                asp-items="Model.Categories"
                                 class="form-control"
                                 required>
 
@@ -136,59 +156,28 @@
                                 Select a request category
                             </option>
 
-                            <option value="Maintenance">
-                                Maintenance and Repairs
-                            </option>
-
-                            <option value="Grounds">
-                                Grounds Maintenance
-                            </option>
-
-                            <option value="Cleaning">
-                                Cleaning and Sanitation
-                            </option>
-
-                            <option value="Transportation">
-                                Transportation
-                            </option>
-
-                            <option value="Security">
-                                Safety and Security Services
-                            </option>
-
-                            <option value="Water">
-                                Drinking Water
-                            </option>
-
-                            <option value="Stationery">
-                                Stationery and Office Supplies
-                            </option>
-
-                            <option value="Refreshments">
-                                Tea and Refreshment Supplies
-                            </option>
-
-                            <option value="Other">
-                                Other Facilities Services
-                            </option>
-
                         </select>
+
+                        <span asp-validation-for="CategoryID"
+                              class="text-danger"></span>
 
                     </div>
 
                     <div class="form-group">
 
-                        <label for="RequestTitle">
-                            Request Title <span class="required-star"></span>
+                        <label asp-for="RequestTitle">
+                            Request Title
+                            <span class="required-star">*</span>
                         </label>
 
-                        <input type="text"
-                               id="RequestTitle"
-                               name="RequestTitle"
+                        <input asp-for="RequestTitle"
                                class="form-control"
                                placeholder="Enter a brief title for your request"
                                maxlength="100"
                                required />
+
+                        <span asp-validation-for="RequestTitle"
+                              class="text-danger"></span>
 
                     </div>
 
@@ -196,41 +185,37 @@
 
                         <div class="form-group">
 
-                            <label for="Location">
-                                Location / Room Number <span class="required-star"></span>
+                            <label asp-for="Location">
+                                Location / Room Number
+                                <span class="required-star">*</span>
                             </label>
 
-                            <input type="text"
-                                   id="Location"
-                                   name="Location"
+                            <input asp-for="Location"
                                    class="form-control"
                                    placeholder="e.g. Library, Room 12"
+                                   maxlength="150"
                                    required />
+
+                            <span asp-validation-for="Location"
+                                  class="text-danger"></span>
 
                         </div>
 
                         <div class="form-group">
 
-                            <label for="Priority">
-                                Priority Level <span class="required-star"></span>
+                            <label asp-for="PriorityID">
+                                Priority Level
+                                <span class="required-star">*</span>
                             </label>
 
-                            <select id="Priority"
-                                    name="Priority"
+                            <select asp-for="PriorityID"
+                                    asp-items="Model.Priorities"
                                     class="form-control"
                                     required>
-
-                                <option value="Low">Low</option>
-
-                                <option value="Normal" selected>
-                                    Normal
-                                </option>
-
-                                <option value="High">High</option>
-
-                                <option value="Urgent">Urgent</option>
-
                             </select>
+
+                            <span asp-validation-for="PriorityID"
+                                  class="text-danger"></span>
 
                         </div>
 
@@ -238,39 +223,19 @@
 
                     <div class="form-group">
 
-                        <label for="Description">
-                            Request Description <span class="required-star"></span>
+                        <label asp-for="Description">
+                            Request Description
+                            <span class="required-star">*</span>
                         </label>
 
-                        <textarea id="Description"
-                                  name="Description"
+                        <textarea asp-for="Description"
                                   class="form-control"
                                   rows="5"
                                   placeholder="Provide details about your request, including quantities where applicable."
                                   required></textarea>
 
-                    </div>
-
-                    <!-- OPTIONAL ATTACHMENT -->
-
-                    <div class="form-group">
-
-                        <label for="Attachment">
-                            Supporting Image (Optional)
-                        </label>
-
-                        <div class="file-upload">
-
-                            <input type="file"
-                                   id="Attachment"
-                                   name="Attachment"
-                                   accept=".jpg,.jpeg,.png" />
-
-                            <p>
-                                Accepted formats: JPG, JPEG and PNG.
-                            </p>
-
-                        </div>
+                        <span asp-validation-for="Description"
+                              class="text-danger"></span>
 
                     </div>
 
@@ -313,14 +278,6 @@
 
                 </div>
 
-                <p id="previewMessage"
-                   class="form-description"
-                   role="status"
-                   hidden>
-                    This is a design preview. Your request
-                    has not been submitted.
-                </p>
-
             </form>
 
         </div>
@@ -328,15 +285,3 @@
     </section>
 
 </div>
-
-<script>
-    document.getElementById("newRequestForm")
-        .addEventListener("submit", function (event) {
-
-            event.preventDefault();
-
-            document.getElementById("previewMessage")
-                .hidden = false;
-
-        });
-</script>
