@@ -1,0 +1,91 @@
+﻿@model MN2LManagementSystem.Models.InventoryTransaction
+
+@{
+    ViewData["Title"] = "Stock Movement";
+
+    var items = ViewBag.InventoryItems
+        as IEnumerable<MN2LManagementSystem.Models.Inventory>
+        ?? new List<MN2LManagementSystem.Models.Inventory>();
+}
+
+<div class="container mt-4">
+    <div class="card">
+
+
+    <h2>Stock Movement</h2>
+
+    <p class="text-muted">
+        Record stock in and stock out transactions.
+    </p>
+
+    <div class="card shadow-sm p-4 mt-4">
+
+        <form asp-controller="Inventory"
+              asp-action="StockMovement"
+              method="post">
+
+            <div asp-validation-summary="All"
+                 class="text-danger"></div>
+
+            <div class="mb-3">
+                <label class="form-label">Inventory Item</label>
+
+                <select asp-for="ItemID" class="form-select">
+
+                    <option value="">Select Item</option>
+
+                    @foreach (var item in items)
+                    {
+                        <option value="@item.ItemID">
+                            @item.ItemName
+                            (Available: @item.QuantityInStock)
+                        </option>
+                    }
+
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Transaction Type</label>
+
+                <select asp-for="TransactionType"
+                        class="form-select">
+
+                    <option value="">Select Transaction Type</option>
+                    <option value="IN">Stock In</option>
+                    <option value="OUT">Stock Out</option>
+
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Quantity</label>
+
+                <input asp-for="Quantity"
+                       class="form-control"
+                       min="1" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Remarks</label>
+
+                <textarea asp-for="Remarks"
+                          class="form-control"
+                          rows="3"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Record Transaction
+            </button>
+
+            <a asp-controller="Inventory"
+               asp-action="Index"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+    </div>
+</div>

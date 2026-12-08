@@ -1,5 +1,96 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model MN2LManagementSystem.Models.Inventory
+
 @{
+    ViewData["Title"] = "Edit Inventory Item";
 }
+
+<div class="container mt-4">
+    <div class="card"> 
+
+    <h2>Edit Inventory Item</h2>
+
+    <p class="text-muted">
+        Update the details of the existing item.
+    </p>
+
+    <div class="card shadow-sm p-4 mt-4">
+
+        <form asp-controller="Inventory"
+              asp-action="Edit"
+              method="post">
+
+            <div asp-validation-summary="All"
+                 class="text-danger"></div>
+
+            <input type="hidden" asp-for="ItemID" />
+
+            <div class="mb-3">
+                <label class="form-label">Item Name</label>
+                <input asp-for="ItemName"
+                       class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Category</label>
+                <select asp-for="CategoryID"
+                        asp-items="ViewBag.Categories"
+                        class="form-select">
+                    <option value="">Select Category</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Description</label>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="3"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Quantity</label>
+                <input asp-for="QuantityInStock"
+                       class="form-control"
+                       readonly />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Unit</label>
+                <input asp-for="UnitOfMeasure"
+                       class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Minimum Stock Level</label>
+                <input asp-for="ReorderLevel"
+                       class="form-control"
+                       min="0" />
+            </div>
+
+            <div class="form-check mb-3">
+                <input asp-for="IsActive"
+                       class="form-check-input" />
+
+                <label asp-for="IsActive"
+                       class="form-check-label">
+                    Active Item
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Changes
+            </button>
+
+            <a asp-controller="Inventory"
+               asp-action="ViewInventory"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+   
+
+  </div>
+
+</div>

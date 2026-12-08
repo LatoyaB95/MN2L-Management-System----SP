@@ -1,5 +1,223 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model IEnumerable<MN2LManagementSystem.Models.Inventory>
+
 @{
+    ViewData["Title"] = "Inventory Dashboard";
+
+    var activeItems = Model.Where(i => i.IsActive).ToList();
+
+    var totalItems = activeItems.Count;
+
+    var availableStock = activeItems.Sum(i => (long)i.QuantityInStock);
+
+    var lowStockItems = activeItems
+        .Where(i => i.QuantityInStock <= i.ReorderLevel)
+        .ToList();
+
+    var outOfStockItems = activeItems
+        .Count(i => i.QuantityInStock == 0);
+
+    var transactions = ViewBag.Transactions
+        as IEnumerable<MN2LManagementSystem.Models.InventoryTransaction>
+        ?? new List<MN2LManagementSystem.Models.InventoryTransaction>();
 }
+
+<div class="container mt-4">
+    <div class="card">
+    <h2 class="mb-2">Inventory</h2>
+
+    <p class="text-muted">
+        Monitor and manage supplies and resources.
+    </p>
+
+    <!-- Summary Cards -->
+    <div class="dashboard-stats">
+
+        <div class="stat-card stat-total">
+            <p>Total Inventory Items</p>
+            <h2>@totalItems</h2>
+            <span>Active items recorded</span>
+        </div>
+
+        <div class="stat-card stat-progress">
+            <p>Available Stock</p>
+            <h2>@availableStock</h2>
+            <span>Total stock quantity</span>
+        </div>
+
+        <div class="stat-card stat-pending">
+            <p>Low Stock Items</p>
+            <h2>@lowStockItems.Count</h2>
+            <span>Items need attention</span>
+        </div>
+
+        <div class="stat-card stat-total">
+            <p>Out of Stock</p>
+            <h2 class="text-danger">@outOfStockItems</h2>
+            <span>Items unavailable</span>
+        </div>
+
+    </div>
+
+    
+
+    <!-- Low Stock Notifications -->
+    <a asp-controller="Inventory"
+       asp-action="Reports"
+       asp-route-reportType="LowStock"
+       class="text-decoration-none">
+
+        <div class="card shadow-sm border-0 mt-4 p-4">
+
+            <div class="d-flex justify-content-between mb-3">
+                <h5 class="text-dark">
+                    <i class="bi bi-bell"></i>
+                    Low Stock Notifications
+                </h5>
+
+                <span class="badge bg-danger">
+                    @lowStockItems.Count Alerts
+                </span>
+            </div>
+
+            @if (lowStockItems.Any())
+            {
+                foreach (var item in lowStockItems)
+                {
+                    if (item.QuantityInStock == 0)
+                    {
+                        <div class="alert alert-danger">
+                            <strong>@item.ItemName:</strong>
+                            Out of stock!
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            <strong>@item.ItemName:</strong>
+                            Low stock!
+                            Available quantity: @item.QuantityInStock
+                        </div>
+                    }
+                }
+            }
+            else if (!activeItems.Any())
+            {
+                <div class="alert alert-info">
+                    No active inventory items.
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-success">
+                    All inventory items have sufficient stock.
+                </div>
+            }
+
+            <small class="text-primary">
+                Click to view Low Stock Report →
+            </small>
+
+        </div>
+    </a>
+
+    <!-- Quick Actions -->
+    <div class="card shadow-sm border-0 mt-4 p-4">
+
+        <h5 class="mb-3">Quick Actions</h5>
+
+        <div class="quick-actions">
+
+            <a asp-controller="Inventory"
+               asp-action="Create"
+               class="btn-primary">
+                Add New Item
+            </a>
+
+            <a asp-controller="Inventory"
+               asp-action="ViewInventory"
+               class="btn-outline">
+                View Inventory
+            </a>
+
+            <a asp-controller="Inventory"
+               asp-action="StockMovement"
+               class="btn-primary">
+                Stock Movement
+            </a>
+
+            <a asp-controller="Inventory"
+               asp-action="ViewInventory"
+               class="btn-outline">
+                Update Inventory
+            </a>
+
+            <a asp-controller="Inventory"
+               asp-action="Reports"
+               class="btn-primary">
+                Reports
+            </a>
+
+        </div>
+
+    </div>
+
+    @* </div> *@
+
+    <!-- Recent Stock Movements -->
+    <div class="card shadow-sm border-0 mt-4 p-4">
+
+        <h5>Recent Stock Movements</h5>
+
+        <div class="table-responsive mt-3">
+
+            <table class="table table-hover">
+
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Transaction Type</th>
+                        <th>Quantity</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var transaction in transactions)
+                    {
+                        <tr>
+                            <td>@transaction.ItemName</td>
+
+                            <td>
+                                @(transaction.TransactionType == "IN"
+                                    ? "Stock In" : "Stock Out")
+                            </td>
+
+                            <td>@transaction.Quantity</td>
+
+                            <td>
+                                @transaction.TransactionDate.ToString("dd MMM yyyy")
+                            </td>
+                        </tr>
+                    }
+
+                    @if (!transactions.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">
+                                No stock movements recorded yet.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+@* </div> *@
+    </div>
+</div>
