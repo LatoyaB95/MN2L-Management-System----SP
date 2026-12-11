@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MN2LManagementSystem.Data;
 using MN2LManagementSystem.Models;
@@ -14,8 +15,7 @@ namespace MN2LManagementSystem.Controllers
             _context = context;
         }
 
-        // GET: Categories
-        public async Task<IActionResult> Index(string searchString)
+        public async Task<IActionResult> Index(string? searchString)
         {
             var categories = _context.Categories.AsQueryable();
 
@@ -25,112 +25,89 @@ namespace MN2LManagementSystem.Controllers
                     c.CategoryName.Contains(searchString));
             }
 
-            ViewData["CurrentFilter"] = searchString;
+            ViewData["SearchString"] = searchString;
 
-            var result = await categories
+            return View(await categories
                 .OrderBy(c => c.CategoryName)
-                .ToListAsync();
-
-            return View(result);
+                .ToListAsync());
         }
 
-        // GET: Categories/Create
+        [HttpGet]
         public IActionResult Create()
         {
             return View();
         }
 
-        // POST: Categories/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Category category)
         {
-            category.CategoryName = category.CategoryName?.Trim() ?? "";
-
             if (await _context.Categories.AnyAsync(c =>
-                c.CategoryName.ToLower() == category.CategoryName.ToLower()))
+                c.CategoryName == category.CategoryName))
             {
                 ModelState.AddModelError(
                     "CategoryName",
                     "This category already exists.");
             }
 
-            if (ModelState.IsValid)
-            {
-                category.IsActive = true;
+            if (!ModelState.IsValid)
+                return View(category);
 
-                _context.Categories.Add(category);
-                await _context.SaveChangesAsync();
+            category.IsActive = true;
 
-                TempData["Success"] = "Category added successfully.";
+            _context.Categories.Add(category);
+            await _context.SaveChangesAsync();
 
-                return RedirectToAction(nameof(Index));
-            }
+            TempData["Success"] = "Category created successfully.";
 
-            return View(category);
+            return RedirectToAction(nameof(Index));
         }
 
-        // GET: Categories/Edit/5
-        public async Task<IActionResult> Edit(int? id)
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
             var category = await _context.Categories.FindAsync(id);
 
             if (category == null)
-            {
                 return NotFound();
-            }
 
             return View(category);
         }
 
-        // POST: Categories/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Category category)
         {
             if (id != category.CategoryId)
-            {
                 return NotFound();
-            }
-
-            category.CategoryName = category.CategoryName?.Trim() ?? "";
 
             if (await _context.Categories.AnyAsync(c =>
-                c.CategoryId != id &&
-                c.CategoryName.ToLower() == category.CategoryName.ToLower()))
+                c.CategoryName == category.CategoryName &&
+                c.CategoryId != id))
             {
                 ModelState.AddModelError(
                     "CategoryName",
-                    "Another category already uses this name.");
+                    "This category already exists.");
             }
 
-            if (ModelState.IsValid)
-            {
-                var existingCategory = await _context.Categories.FindAsync(id);
+            if (!ModelState.IsValid)
+                return View(category);
 
-                if (existingCategory == null)
-                {
-                    return NotFound();
-                }
+            var existingCategory =
+                await _context.Categories.FindAsync(id);
 
-                existingCategory.CategoryName = category.CategoryName;
+            if (existingCategory == null)
+                return NotFound();
 
-                await _context.SaveChangesAsync();
+            existingCategory.CategoryName = category.CategoryName;
 
-                TempData["Success"] = "Category updated successfully.";
+            await _context.SaveChangesAsync();
 
-                return RedirectToAction(nameof(Index));
-            }
+            TempData["Success"] = "Category updated successfully.";
 
-            return View(category);
+            return RedirectToAction(nameof(Index));
         }
 
-        // POST: Categories/Deactivate/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Deactivate(int id)
@@ -138,9 +115,7 @@ namespace MN2LManagementSystem.Controllers
             var category = await _context.Categories.FindAsync(id);
 
             if (category == null)
-            {
                 return NotFound();
-            }
 
             category.IsActive = false;
 
@@ -151,7 +126,6 @@ namespace MN2LManagementSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // POST: Categories/Reactivate/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Reactivate(int id)
@@ -159,9 +133,7 @@ namespace MN2LManagementSystem.Controllers
             var category = await _context.Categories.FindAsync(id);
 
             if (category == null)
-            {
                 return NotFound();
-            }
 
             category.IsActive = true;
 

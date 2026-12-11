@@ -1,81 +1,76 @@
-﻿Using MN2LManagementSystem.ViewModels;
-@model User
+﻿@model MN2LManagementSystem.ViewModels.Users
 
 @{
     ViewData["Title"] = "Edit User";
 }
 
-<h1>Edit User</h1>
+<div class="container py-4">
+    <h2>Edit User</h2>
+    <p class="text-muted">Update the user's information and role.</p>
 
-<form asp-action="Edit"
-      asp-route-id="@Model.UserId"
-      method="post"
-      class="col-md-7">
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
 
-    <input asp-for="UserId" type="hidden" />
+            <form asp-action="Edit"
+                  asp-route-id="@Model.UserId"
+                  method="post">
 
-    <div asp-validation-summary="ModelOnly"
-         class="text-danger">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="UserId" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" />
+                    <span asp-validation-for="FullName"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="RoleId" class="form-label"></label>
+                    <select asp-for="RoleId"
+                            asp-items="Model.Roles"
+                            class="form-select">
+                        <option value="">-- Select Role --</option>
+                    </select>
+                    <span asp-validation-for="RoleId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label">
+                        Account is active
+                    </label>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        Update User
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+
+        </div>
     </div>
+</div>
 
-    <div class="mb-3">
-
-        <label asp-for="FullName"></label>
-
-        <input asp-for="FullName"
-               class="form-control" />
-
-        <span asp-validation-for="FullName"
-              class="text-danger">
-        </span>
-
-    </div>
-
-    <div class="mb-3">
-
-        <label asp-for="Email"></label>
-
-        <input asp-for="Email"
-               class="form-control" />
-
-        <span asp-validation-for="Email"
-              class="text-danger">
-        </span>
-
-    </div>
-
-    <div class="mb-3">
-
-        <label asp-for="RoleId">
-            Role
-        </label>
-
-        <select asp-for="RoleId"
-                asp-items="Model.Roles"
-                class="form-select">
-        </select>
-
-    </div>
-
-    <div class="form-check mb-3">
-
-        <input asp-for="IsActive"
-               class="form-check-input" />
-
-        <label asp-for="IsActive"
-               class="form-check-label">
-            Account active
-        </label>
-
-    </div>
-
-    <button class="btn btn-primary">
-        Save Changes
-    </button>
-
-    <a asp-action="Index"
-       class="btn btn-secondary">
-        Cancel
-    </a>
-
-</form>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

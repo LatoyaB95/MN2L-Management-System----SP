@@ -1,88 +1,211 @@
-﻿@{
-    ViewData["Title"] = "Administrator Dashboard";
+﻿@model MN2LManagementSystem.ViewModels.AdminDashboard
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
 }
 
-<h1>Administrator Dashboard</h1>
+<style>
+    .dashboard-heading {
+        color: #17365d;
+        font-weight: 700;
+    }
 
-<p class="text-muted">
-    Welcome to MN2LManagementSystem.
-</p>
+    .dashboard-subtitle {
+        color: #6c757d;
+    }
 
-<div class="row g-3 mb-4">
+    .dashboard-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+        height: 100%;
+    }
 
-    <div class="col-md">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <div class="text-muted">Total Users</div>
-                <h2>@ViewBag.TotalUsers</h2>
-            </div>
-        </div>
+    .dashboard-card .card-body {
+        padding: 24px;
+    }
+
+    .dashboard-number {
+        font-size: 30px;
+        font-weight: 700;
+        color: #17365d;
+    }
+
+    .dashboard-label {
+        color: #6c757d;
+        font-size: 14px;
+    }
+
+    .dashboard-icon {
+        font-size: 25px;
+        margin-bottom: 12px;
+    }
+
+    .quick-link {
+        display: block;
+        text-decoration: none;
+        color: #17365d;
+        background: #ffffff;
+        border: 1px solid #e5e9ef;
+        border-radius: 10px;
+        padding: 17px;
+        height: 100%;
+        transition: 0.2s;
+    }
+
+    .quick-link:hover {
+        background: #f1f5fa;
+        border-color: #17365d;
+        color: #102746;
+    }
+
+    .quick-link-title {
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .quick-link-description {
+        font-size: 13px;
+        color: #6c757d;
+        margin-bottom: 0;
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <h2 class="dashboard-heading">Admin Dashboard</h2>
+        <p class="dashboard-subtitle">
+            Welcome to the MN2L Management System.
+            Here is an overview of the system.
+        </p>
     </div>
 
-    <div class="col-md">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <div class="text-muted">Active Users</div>
-                <h2>@ViewBag.ActiveUsers</h2>
+    <h5 class="mb-3">System Overview</h5>
+
+    <div class="row g-4 mb-5">
+
+        <div class="col-md-6 col-xl-4">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <div class="dashboard-icon">👥</div>
+                    <div class="dashboard-number">@Model.TotalUsers</div>
+                    <div class="dashboard-label">Total Users</div>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="col-md">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <div class="text-muted">Total Requests</div>
-                <h2>@ViewBag.TotalRequests</h2>
+        <div class="col-md-6 col-xl-4">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <div class="dashboard-icon">✅</div>
+                    <div class="dashboard-number">@Model.ActiveUsers</div>
+                    <div class="dashboard-label">Active Users</div>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="col-md">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <div class="text-muted">Pending Requests</div>
-                <h2>@ViewBag.PendingRequests</h2>
+        <div class="col-md-6 col-xl-4">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <div class="dashboard-icon">📋</div>
+                    <div class="dashboard-number">@Model.TotalRequests</div>
+                    <div class="dashboard-label">Total Requests</div>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="col-md">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <div class="text-muted">Active Categories</div>
-                <h2>@ViewBag.TotalCategories</h2>
+        <div class="col-md-6 col-xl-4">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <div class="dashboard-icon">⏳</div>
+                    <div class="dashboard-number">@Model.PendingRequests</div>
+                    <div class="dashboard-label">Pending Requests</div>
+                </div>
             </div>
         </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <div class="dashboard-icon">📂</div>
+                    <div class="dashboard-number">@Model.TotalCategories</div>
+                    <div class="dashboard-label">Total Categories</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <div class="dashboard-icon">🟢</div>
+                    <div class="dashboard-number">@Model.ActiveCategories</div>
+                    <div class="dashboard-label">Active Categories</div>
+                </div>
+            </div>
+        </div>
+
     </div>
 
-</div>
+    <h5 class="mb-3">System Management</h5>
 
-<h3>Administration</h3>
+    <div class="row g-3">
 
-<div class="d-flex gap-2 flex-wrap">
+        <div class="col-md-6 col-lg-4">
+            <a asp-controller="Users"
+               asp-action="Index"
+               class="quick-link">
+                <div class="quick-link-title">User Management</div>
+                <p class="quick-link-description">
+                    View, add, edit and manage system users.
+                </p>
+            </a>
+        </div>
 
-    <a class="btn btn-primary"
-       asp-controller="Users"
-       asp-action="Index">
-        Manage Users
-    </a>
+        <div class="col-md-6 col-lg-4">
+            <a asp-controller="Categories"
+               asp-action="Index"
+               class="quick-link">
+                <div class="quick-link-title">Request Categories</div>
+                <p class="quick-link-description">
+                    Create and manage facility request categories.
+                </p>
+            </a>
+        </div>
 
-    <a class="btn btn-primary"
-       asp-controller="Roles"
-       asp-action="Index">
-        Manage Roles
-    </a>
+        <div class="col-md-6 col-lg-4">
+            <a asp-controller="Requests"
+               asp-action="Index"
+               class="quick-link">
+                <div class="quick-link-title">Request Management</div>
+                <p class="quick-link-description">
+                    View, assign and track facility requests.
+                </p>
+            </a>
+        </div>
 
-    <a class="btn btn-primary"
-       asp-controller="Categories"
-       asp-action="Index">
-        Manage Categories
-    </a>
+        <div class="col-md-6 col-lg-4">
+            <a asp-controller="Inventory"
+               asp-action="Index"
+               class="quick-link">
+                <div class="quick-link-title">Inventory Management</div>
+                <p class="quick-link-description">
+                    View and manage inventory records.
+                </p>
+            </a>
+        </div>
 
-    <a class="btn btn-primary"
-       asp-controller="Reports"
-       asp-action="Index">
-        Reports
-    </a>
+        <div class="col-md-6 col-lg-4">
+            <a asp-controller="Reports"
+               asp-action="Index"
+               class="quick-link">
+                <div class="quick-link-title">Reports</div>
+                <p class="quick-link-description">
+                    View reports on submitted, pending and completed requests.
+                </p>
+            </a>
+        </div>
+
+    </div>
 
 </div>

@@ -1,0 +1,90 @@
+﻿@model MN2LManagementSystem.ViewModels.SystemOverview
+
+@{
+    ViewData["Title"] = "System Overview";
+}
+
+<div class="container py-4">
+
+    <h2>System Overview</h2>
+
+    <p class="text-muted mb-4">
+        General overview of the MN2L Management System.
+    </p>
+
+    <div class="row g-3">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Users</h6>
+                    <h2>@Model.TotalUsers</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Request Categories</h6>
+                    <h2>@Model.TotalCategories</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Requests</h6>
+                    <h2>@Model.TotalRequests</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Pending Requests</h6>
+                    <h2 class="text-warning">@Model.PendingRequests</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Completed Requests</h6>
+                    <h2 class="text-success">@Model.CompletedRequests</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Inventory Items</h6>
+                    <h2>@Model.TotalInventoryItems</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Inventory Quantity</h6>
+                    <h2>@Model.TotalInventoryQuantity</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="mt-4">
+        <a asp-controller="Admin"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+</div>

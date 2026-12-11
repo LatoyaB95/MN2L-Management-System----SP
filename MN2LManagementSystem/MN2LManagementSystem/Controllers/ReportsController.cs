@@ -1,57 +1,60 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MN2LManagementSystem.Data;
+using MN2LManagementSystem.ViewModels;
 
-namespace MN2LManagementSystem.Controllers;
-
-public class ReportsController : Controller
+namespace MN2LManagementSystem.Controllers
 {
-    private readonly ApplicationDbContext db;
-
-    public ReportsController(ApplicationDbContext context)
+    public class ReportsController : Controller
     {
-        db = context;
-    }
+        private readonly ApplicationDbContext _context;
 
-    public async Task<IActionResult> Index()
-    {
-        ViewBag.Total =
-            await db.Requests.CountAsync();
+        public ReportsController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
 
-        ViewBag.Pending =
-            await db.Requests.CountAsync(
-                x => x.Status == "Pending");
+        public async Task<IActionResult> Index()
+        {
+            var report = new Reports();
 
-        ViewBag.Approved =
-            await db.Requests.CountAsync(
-                x => x.Status == "Approved");
+            report.TotalRequests = await _context.Requests.CountAsync();
 
-        ViewBag.Completed =
-            await db.Requests.CountAsync(
-                x => x.Status == "Completed");
+            report.PendingRequests = await _context.Requests
+                .CountAsync(r => r.Status == "Pending");
 
-        ViewBag.Rejected =
-            await db.Requests.CountAsync(
-                x => x.Status == "Rejected");
+            report.InProgressRequests = await _context.Requests
+                .CountAsync(r => r.Status == "In Progress");
 
-        ViewBag.ByCategory = await db.Requests
-            .Include(x => x.Category)
-            .GroupBy(x => x.Category!.CategoryName)
-            .Select(g => new CategoryRow
-            {
-                CategoryName = g.Key,
-                Total = g.Count()
-            })
-            .OrderBy(x => x.CategoryName)
-            .ToListAsync();
+            report.ApprovedRequests = await _context.Requests
+                .CountAsync(r => r.Status == "Approved");
 
-        return View();
-    }
+            report.CompletedRequests = await _context.Requests
+                .CountAsync(r => r.Status == "Completed");
 
-    public class CategoryRow
-    {
-        public string CategoryName { get; set; } = "";
+            report.RejectedRequests = await _context.Requests
+                .CountAsync(r => r.Status == "Rejected");
 
-        public int Total { get; set; }
+            report.TotalInventoryItems =
+                await _context.InventoryItems.CountAsync();
+
+            report.TotalInventoryQuantity =
+                await _context.InventoryItems
+                    .SumAsync(i => (int?)i.Quantity) ?? 0;
+
+            
+            report.ByCategory = await _context.Requests
+                .Where(r => r.Category != null)
+                .GroupBy(r => r.Category!.CategoryName)
+                .Select(g => new CategoryReportRow
+                {
+                    CategoryName = g.Key,
+                    Total = g.Count()
+                })
+                .ToListAsync();
+
+            return View(report);
+        }
     }
 }

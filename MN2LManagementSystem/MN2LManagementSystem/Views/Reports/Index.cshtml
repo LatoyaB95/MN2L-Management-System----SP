@@ -1,84 +1,141 @@
-﻿@{
-    ViewData["Title"] = "Reports";
+﻿@model MN2LManagementSystem.ViewModels.Reports
 
-    var rows = ViewBag.ByCategory as
-        IEnumerable<MN2LManagementSystem.Controllers.ReportsController.CategoryRow>
-        ?? Enumerable.Empty<MN2LManagementSystem.Controllers.ReportsController.CategoryRow>();
+@{
+    ViewData["Title"] = "System Reports";
 }
 
-<h1>System Reports</h1>
+<div class="container py-4">
 
-<div class="row g-3 mb-4">
+    <h2>System Reports</h2>
 
-    <div class="col">
-        <div class="card">
-            <div class="card-body">
-                <div class="text-muted">All Requests</div>
-                <h2>@ViewBag.Total</h2>
+    <p class="text-muted mb-4">
+        Overview of facility requests and inventory.
+    </p>
+
+    <h4 class="mb-3">Request Summary</h4>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">All Requests</p>
+                    <h2>@Model.TotalRequests</h2>
+                </div>
             </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Pending</p>
+                    <h2 class="text-warning">@Model.PendingRequests</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">In Progress</p>
+                    <h2 class="text-primary">@Model.InProgressRequests</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Approved</p>
+                    <h2>@Model.ApprovedRequests</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Completed</p>
+                    <h2 class="text-success">@Model.CompletedRequests</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Rejected</p>
+                    <h2 class="text-danger">@Model.RejectedRequests</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <h4 class="mb-3">Requests by Category</h4>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Total Requests</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var row in Model.ByCategory)
+                    {
+                        <tr>
+                            <td>@row.CategoryName</td>
+                            <td>@row.Total</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (!Model.ByCategory.Any())
+            {
+                <p class="text-muted">
+                    No category data available.
+                </p>
+            }
+
         </div>
     </div>
 
-    <div class="col">
-        <div class="card">
-            <div class="card-body">
-                <div class="text-muted">Pending</div>
-                <h2>@ViewBag.Pending</h2>
+    <h4 class="mb-3">Inventory Summary</h4>
+
+    <div class="row g-3">
+
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Different Inventory Items</p>
+                    <h2>@Model.TotalInventoryItems</h2>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="col">
-        <div class="card">
-            <div class="card-body">
-                <div class="text-muted">Approved</div>
-                <h2>@ViewBag.Approved</h2>
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Total Quantity in Stock</p>
+                    <h2>@Model.TotalInventoryQuantity</h2>
+                </div>
             </div>
         </div>
+
     </div>
 
-    <div class="col">
-        <div class="card">
-            <div class="text-muted">Completed</div>
-            <h2>@ViewBag.Completed</h2>
-        </div>
-    </div>
-
-    <div class="col">
-        <div class="card">
-            <div class="card-body">
-                <div class="text-muted">Rejected</div>
-                <h2>@ViewBag.Rejected</h2>
-            </div>
-        </div>
+    <div class="mt-4">
+        <a asp-controller="Admin"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Back to Dashboard
+        </a>
     </div>
 
 </div>
-
-<h3>Requests by Category</h3>
-
-<table class="table table-bordered">
-
-    <thead>
-        <tr>
-            <th>Category</th>
-            <th>Total Requests</th>
-        </tr>
-    </thead>
-
-    <tbody>
-
-        @foreach (var row in rows)
-        {
-            <tr>
-
-                <td>@row.CategoryName</td>
-
-                <td>@row.Total</td>
-
-            </tr>
-        }
-
-    </tbody>
-
-</table>

@@ -1,37 +1,41 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MN2LManagementSystem.Data;
+using MN2LManagementSystem.ViewModels;
 
-namespace MN2LManagementSystem.Controllers;
-
-public class AdminController : Controller
+namespace MN2LManagementSystem.Controllers
 {
-    private readonly ApplicationDbContext db;
-
-    public AdminController(ApplicationDbContext context)
+    public class AdminController : Controller
     {
-        db = context;
-    }
+        private readonly ApplicationDbContext _context;
 
-    public async Task<IActionResult> Index()
-    {
-        ViewBag.TotalUsers =
-            await db.Users.CountAsync();
+        public AdminController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
 
-        ViewBag.ActiveUsers =
-            await db.Users.CountAsync(x => x.IsActive);
+        public async Task<IActionResult> Index()
+        {
+            var dashboard = new AdminDashboard
+            {
+                TotalUsers = await _context.Users.CountAsync(),
 
-        ViewBag.TotalRequests =
-            await db.Requests.CountAsync();
+                ActiveUsers = await _context.Users
+                    .CountAsync(u => u.IsActive),
 
-        ViewBag.PendingRequests =
-            await db.Requests.CountAsync(
-                x => x.Status == "Pending");
+                TotalRequests = await _context.Requests.CountAsync(),
 
-        ViewBag.TotalCategories =
-            await db.Categories.CountAsync(
-                x => x.IsActive);
+                PendingRequests = await _context.Requests
+                    .CountAsync(r => r.Status == "Pending"),
 
-        return View();
+                TotalCategories = await _context.Categories.CountAsync(),
+
+                ActiveCategories = await _context.Categories
+                    .CountAsync(c => c.IsActive)
+            };
+
+            return View(dashboard);
+        }
     }
 }

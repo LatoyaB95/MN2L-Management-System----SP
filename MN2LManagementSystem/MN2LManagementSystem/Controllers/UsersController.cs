@@ -1,203 +1,157 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using MN2LManagementSystem.Data;
+﻿
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using MN2LManagementSystem.Models;
 using MN2LManagementSystem.ViewModels;
 
-namespace MN2LManagementSystem.Controllers;
-
-public class UsersController : Controller
+namespace MN2LManagementSystem.Controllers
 {
-    private readonly ApplicationDbContext db;
-
-    public UsersController(ApplicationDbContext context)
+    [Authorize(Roles = "Administrator")]
+    public class UsersController : Controller
     {
-        db = context;
-    }
+        private readonly UserManager<Users> _userManager;
+        private readonly RoleManager<IdentityRole> _roleManager;
 
-    // DISPLAY ALL USERS
-    public async Task<IActionResult> Index(string? search)
-    {
-        var query = db.Users
-            .Include(x => x.Role)
-            .AsQueryable();
-
-        if (!string.IsNullOrWhiteSpace(search))
+        public UsersController(
+            UserManager<Users> userManager,
+            RoleManager<IdentityRole> roleManager)
         {
-            query = query.Where(x =>
-                x.FullName.Contains(search) ||
-                x.Email.Contains(search));
+            _userManager = userManager;
+            _roleManager = roleManager;
         }
 
-        ViewBag.Search = search;
-
-        return View(
-            await query.OrderBy(x => x.FullName).ToListAsync()
-        );
-    }
-
-    // DISPLAY CREATE PAGE
-    public async Task<IActionResult> Create()
-    {
-        var model = new UserFormViewModel();
-
-        await PopulateRoles(model);
-
-        return View(model);
-    }
-
-    // SAVE NEW USER
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(
-        UserFormViewModel model)
-    {
-        if (await db.Users.AnyAsync(
-            x => x.Email == model.Email))
+        public async Task<IActionResult> Index()
         {
-            ModelState.AddModelError(
-                "Email",
-                "Email already exists."
-            );
+            var requesters = new List<Users>();
+
+            foreach (var user in _userManager.Users.ToList())
+            {
+                if (await _userManager.IsInRoleAsync(user, "Requester"))
+                {
+                    requesters.Add(user);
+                }
+            }
+
+            return View(requesters);
         }
 
-        if (!ModelState.IsValid)
+        [HttpGet]
+        public IActionResult Create()
         {
-            await PopulateRoles(model);
+            return View(new RequesterViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(
+            RequesterViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var existingUser = await _userManager.FindByEmailAsync(
+                model.Email);
+
+            if (existingUser != null)
+            {
+                ModelState.AddModelError(
+                    "Email",
+                    "This email address is already registered.");
+
+                return View(model);
+            }
+
+            if (!await _roleManager.RoleExistsAsync("Requester"))
+            {
+                var roleResult = await _roleManager.CreateAsync(
+                    new IdentityRole("Requester"));
+
+                if (!roleResult.Succeeded)
+                {
+                    foreach (var error in roleResult.Errors)
+                        ModelState.AddModelError("", error.Description);
+
+                    return View(model);
+                }
+            }
+
+            var user = new Users
+            {
+                UserName = model.Email,
+                Email = model.Email,
+                FullName = model.FullName,
+                IsActive = true,
+                EmailConfirmed = true
+            };
+
+            var result = await _userManager.CreateAsync(
+                user,
+                model.TemporaryPassword);
+
+            if (result.Succeeded)
+            {
+                var roleResult = await _userManager.AddToRoleAsync(
+                    user, "Requester");
+
+                if (!roleResult.Succeeded)
+                {
+                    await _userManager.DeleteAsync(user);
+
+                    foreach (var error in roleResult.Errors)
+                        ModelState.AddModelError("", error.Description);
+
+                    return View(model);
+                }
+
+                TempData["Success"] =
+                    "Requester account created successfully.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            foreach (var error in result.Errors)
+                ModelState.AddModelError("", error.Description);
+
             return View(model);
         }
 
-        var user = new User
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Deactivate(string id)
         {
-            FullName = model.FullName.Trim(),
-            Email = model.Email.Trim(),
-            RoleId = model.RoleId,
-            IsActive = true
-        };
+            var user = await _userManager.FindByIdAsync(id);
 
-        db.Users.Add(user);
+            if (user == null)
+                return NotFound();
 
-        await db.SaveChangesAsync();
+            user.IsActive = false;
 
-        TempData["Success"] = "User added successfully.";
+            var result = await _userManager.UpdateAsync(user);
 
-        return RedirectToAction(nameof(Index));
-    }
+            if (result.Succeeded)
+                TempData["Success"] = "Requester deactivated.";
 
-    // DISPLAY EDIT PAGE
-    public async Task<IActionResult> Edit(int id)
-    {
-        var user = await db.Users.FindAsync(id);
-
-        if (user == null)
-            return NotFound();
-
-        var model = new UserFormViewModel
-        {
-            UserId = user.UserId,
-            FullName = user.FullName,
-            Email = user.Email,
-            RoleId = user.RoleId,
-            IsActive = user.IsActive
-        };
-
-        await PopulateRoles(model);
-
-        return View(model);
-    }
-
-    // SAVE EDITED USER
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(
-        int id,
-        UserFormViewModel model)
-    {
-        if (id != model.UserId)
-            return BadRequest();
-
-        if (await db.Users.AnyAsync(
-            x => x.Email == model.Email &&
-                 x.UserId != id))
-        {
-            ModelState.AddModelError(
-                "Email",
-                "Email already exists."
-            );
+            return RedirectToAction(nameof(Index));
         }
 
-        if (!ModelState.IsValid)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Reactivate(string id)
         {
-            await PopulateRoles(model);
-            return View(model);
+            var user = await _userManager.FindByIdAsync(id);
+
+            if (user == null)
+                return NotFound();
+
+            user.IsActive = true;
+
+            var result = await _userManager.UpdateAsync(user);
+
+            if (result.Succeeded)
+                TempData["Success"] = "Requester reactivated.";
+
+            return RedirectToAction(nameof(Index));
         }
-
-        var user = await db.Users.FindAsync(id);
-
-        if (user == null)
-            return NotFound();
-
-        user.FullName = model.FullName.Trim();
-        user.Email = model.Email.Trim();
-        user.RoleId = model.RoleId;
-        user.IsActive = model.IsActive;
-
-        await db.SaveChangesAsync();
-
-        TempData["Success"] = "User updated successfully.";
-
-        return RedirectToAction(nameof(Index));
-    }
-
-    // DEACTIVATE USER
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Deactivate(int id)
-    {
-        var user = await db.Users.FindAsync(id);
-
-        if (user == null)
-            return NotFound();
-
-        user.IsActive = false;
-
-        await db.SaveChangesAsync();
-
-        TempData["Success"] = "User deactivated.";
-
-        return RedirectToAction(nameof(Index));
-    }
-
-    // REACTIVATE USER
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Reactivate(int id)
-    {
-        var user = await db.Users.FindAsync(id);
-
-        if (user == null)
-            return NotFound();
-
-        user.IsActive = true;
-
-        await db.SaveChangesAsync();
-
-        TempData["Success"] = "User reactivated.";
-
-        return RedirectToAction(nameof(Index));
-    }
-
-    // LOAD ROLE DROPDOWN
-    private async Task PopulateRoles(
-        UserFormViewModel model)
-    {
-        model.Roles = await db.Roles
-            .OrderBy(x => x.RoleName)
-            .Select(x => new SelectListItem(
-                x.RoleName,
-                x.RoleId.ToString()
-            ))
-            .ToListAsync();
     }
 }

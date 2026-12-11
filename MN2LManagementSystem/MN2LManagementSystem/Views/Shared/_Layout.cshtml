@@ -1,11 +1,13 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0" />
 
-    <title>@ViewData["Title"] - MN2L Management System </title>
+    <title>@ViewData["Title"] - MN2L Management System</title>
 
     <link rel="stylesheet"
           href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -17,7 +19,7 @@
 
 <body>
 
-    <!-- NAVIGATION BAR -->
+   
     <header class="navbar">
         <div class="nav-container">
 
@@ -26,32 +28,89 @@
                class="nav-brand">
 
                 <img src="~/images/logo.png"
-                     alt="Logo" height="100" />
+                     alt="Logo"
+                     height="100" />
 
-                <span> MN2L Management System </span>
+                <span>MN2L Management System</span>
+
             </a>
 
             <ul class="nav-links">
+
                 <li>
                     <a asp-controller="Home"
-                       asp-action="Index">Home</a>
+                       asp-action="Index">
+                        Home
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Admin"
+                       asp-action="Index">
+                        Dashboard
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Users"
+                       asp-action="Index">
+                        User Management
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Categories"
+                       asp-action="Index">
+                        Request Categories
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Requests"
+                       asp-action="Index">
+                        Requests
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Inventory"
+                       asp-action="Index">
+                        Inventory
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Reports"
+                       asp-action="Index">
+                        Reports
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="SystemOverview"
+                       asp-action="Index">
+                        System Overview
+                    </a>
                 </li>
 
                 <li>
                     <a asp-controller="Home"
-                       asp-action="Privacy">About</a>
+                       asp-action="Privacy">
+                        About
+                    </a>
                 </li>
+
             </ul>
 
         </div>
     </header>
 
-    <!-- MAIN PAGE CONTENT -->
+
     <main>
         @RenderBody()
     </main>
 
-    <!-- FOOTER -->
+    
     <footer class="footer">
         <p>
             &copy; @DateTime.Now.Year
@@ -61,6 +120,7 @@
     </footer>
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
 
 </body>

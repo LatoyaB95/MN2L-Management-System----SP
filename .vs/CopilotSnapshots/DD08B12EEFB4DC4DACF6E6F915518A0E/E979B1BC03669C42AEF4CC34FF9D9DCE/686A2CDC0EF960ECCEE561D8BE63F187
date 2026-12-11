@@ -1,10 +1,4 @@
-﻿using System.Reflection.Emit;
-using System.Threading.Channels;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Model;
-using static System.Collections.Specialized.BitVector32;
-
-@model MN2LManagementSystem.Models.Category
+﻿@model MN2LManagementSystem.Models.Category
 
 @{
     ViewData["Title"] = "Edit Category";
