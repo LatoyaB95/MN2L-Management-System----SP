@@ -42,6 +42,8 @@ namespace MN2LManagementSystem.Models
 
         public DateTime DateSubmitted { get; set; } = DateTime.Now;
 
+        public DateTime? RequiredByDate { get; set; }
+
         public DateTime LastUpdated { get; set; }
 
         public DateTime? DateCompleted { get; set; }

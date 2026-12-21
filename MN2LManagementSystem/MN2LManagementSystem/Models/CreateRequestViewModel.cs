@@ -28,6 +28,11 @@ namespace MN2LManagementSystem.Models
             ErrorMessage = "Please select a priority level.")]
         public int PriorityID { get; set; } = 2;
 
+        [Required(ErrorMessage = "Please select the required-by date.")]
+        [DataType(DataType.Date)]
+        [Display(Name = "Required By Date")]
+        public DateTime? RequiredByDate { get; set; }
+
         [Required(ErrorMessage = "Please enter a description.")]
         public string Description { get; set; } = "";
 

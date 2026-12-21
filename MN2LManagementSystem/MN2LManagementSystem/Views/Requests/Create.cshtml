@@ -221,6 +221,29 @@
 
                     </div>
 
+                    
+                    <div class="form-group">
+                        <label asp-for="RequiredByDate">
+                            Required By Date
+                            <span class="required-star">*</span>
+                        </label>
+
+                        <input asp-for="RequiredByDate"
+                               type="date"
+                               class="form-control"
+                               min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                               required />
+
+                        <small class="form-description">
+                            Select the date by which the requested
+                            items or services are needed.
+                        </small>
+
+                        <span asp-validation-for="RequiredByDate"
+                              class="text-danger"></span>
+                    </div>
+
+
                     <div class="form-group">
 
                         <label asp-for="Description">

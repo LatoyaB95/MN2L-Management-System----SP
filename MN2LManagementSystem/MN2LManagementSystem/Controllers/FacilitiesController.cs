@@ -40,6 +40,7 @@ namespace MN2LManagementSystem.Controllers
                     r.Description,
                     r.Location,
                     r.DateSubmitted,
+                    r.RequiredByDate,
                     r.LastUpdated,
                     r.DateCompleted,
                     r.CompletionRemarks,
@@ -147,6 +148,12 @@ namespace MN2LManagementSystem.Controllers
 
                     DateSubmitted =
                         reader.GetDateTime("DateSubmitted"),
+
+                    RequiredByDate =
+                        reader.IsDBNull(
+                        reader.GetOrdinal("RequiredByDate"))
+                        ? null
+                        : reader.GetDateTime("RequiredByDate"),
 
                     LastUpdated =
                         reader.GetDateTime("LastUpdated"),

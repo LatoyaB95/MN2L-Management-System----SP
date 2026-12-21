@@ -234,6 +234,7 @@
                             <th>Request Title</th>
                             <th>Category</th>
                             <th>Date Submitted</th>
+                            <th>Required By</th>
                             <th>Priority</th>
                             <th>Status</th>
                             <th>Action</th>
@@ -257,6 +258,10 @@
 
                                 <td>
                                     @request.DateSubmitted.ToString("MMM d, yyyy")
+                                </td>
+
+                                <td>
+                                    @(request.RequiredByDate?.ToString("MMM d, yyyy") ?? "Not specified")
                                 </td>
 
                                 <td>
@@ -355,7 +360,7 @@
             const requestId = row.cells[0].textContent.toLowerCase();
             const requestTitle = row.cells[1].textContent.toLowerCase();
             const category = row.cells[2].textContent.trim();
-            const status = row.cells[5].textContent.trim();
+            const status = row.cells[6].textContent.trim();
 
             const matchesSearch =
                 requestId.includes(searchValue) ||

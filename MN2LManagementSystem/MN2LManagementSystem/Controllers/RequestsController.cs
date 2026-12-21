@@ -81,6 +81,14 @@ namespace MN2LManagementSystem.Controllers
                     "Please select a valid priority level.");
             }
 
+            // Check that the required-by date is not in the past
+            if (model.RequiredByDate.HasValue &&
+                model.RequiredByDate.Value.Date < DateTime.Today)
+            {
+                ModelState.AddModelError("RequiredByDate",
+                    "The required-by date cannot be in the past.");
+            }
+
             // Validate the form
             if (!ModelState.IsValid)
             {
@@ -95,14 +103,14 @@ namespace MN2LManagementSystem.Controllers
 
                 string query = @"INSERT INTO requests
                         (RequesterID, CategoryID,
-                         StatusID, PriorityID,
-                         RequestTitle, Description,
-                         Location)
+                        StatusID, PriorityID,
+                        RequestTitle, Description,
+                        Location, RequiredByDate)
                         VALUES
                         (@RequesterID, @CategoryID,
-                         @StatusID, @PriorityID,
-                         @RequestTitle, @Description,
-                         @Location)";
+                        @StatusID, @PriorityID,
+                        @RequestTitle, @Description,
+                        @Location, @RequiredByDate)";
 
                 using (MySqlCommand command =
                     new MySqlCommand(query, connection))
@@ -127,6 +135,9 @@ namespace MN2LManagementSystem.Controllers
 
                     command.Parameters.AddWithValue(
                         "@Location", model.Location.Trim());
+
+                    command.Parameters.AddWithValue(
+                        "@RequiredByDate", model.RequiredByDate.GetValueOrDefault().Date);
 
                     command.ExecuteNonQuery();
                 }
@@ -265,7 +276,8 @@ namespace MN2LManagementSystem.Controllers
                          c.CategoryName,
                          p.PriorityName,
                          s.StatusName,
-                         r.DateSubmitted
+                         r.DateSubmitted,
+                         r.RequiredByDate
                          FROM requests r
                          INNER JOIN request_categories c
                          ON r.CategoryID = c.CategoryID
@@ -309,6 +321,12 @@ namespace MN2LManagementSystem.Controllers
                             request.DateSubmitted =
                                 Convert.ToDateTime(reader["DateSubmitted"]);
 
+                            if (reader["RequiredByDate"] != DBNull.Value)
+                            {
+                                request.RequiredByDate =
+                                    Convert.ToDateTime(reader["RequiredByDate"]);
+                            }
+
                             requests.Add(request);
                         }
                     }
@@ -340,6 +358,7 @@ namespace MN2LManagementSystem.Controllers
                          r.Location,
                          r.StatusID,
                          r.DateSubmitted,
+                         r.RequiredByDate,
                          r.LastUpdated,
                          r.DateCompleted,
                          r.CompletionRemarks,
@@ -415,6 +434,12 @@ namespace MN2LManagementSystem.Controllers
 
                             model.DateSubmitted =
                                 Convert.ToDateTime(reader["DateSubmitted"]);
+
+                            if (reader["RequiredByDate"] != DBNull.Value)
+                            {
+                                model.RequiredByDate =
+                                    Convert.ToDateTime(reader["RequiredByDate"]);
+                            }
 
                             model.LastUpdated =
                                 Convert.ToDateTime(reader["LastUpdated"]);

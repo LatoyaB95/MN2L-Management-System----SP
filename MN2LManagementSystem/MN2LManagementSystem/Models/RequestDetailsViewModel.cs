@@ -1,4 +1,5 @@
-﻿namespace MN2LManagementSystem.Models
+﻿
+namespace MN2LManagementSystem.Models
 {
     public class RequestDetailsViewModel
     {
@@ -25,6 +26,8 @@
         public string AssignedTo { get; set; } = "";
 
         public DateTime DateSubmitted { get; set; }
+
+        public DateTime? RequiredByDate { get; set; }
 
         public DateTime LastUpdated { get; set; }
 

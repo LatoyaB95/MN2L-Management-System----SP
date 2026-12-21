@@ -157,6 +157,7 @@
                 <th>Request Title</th>
                 <th>Assigned To</th>
                 <th>Status</th>
+                <th>Required By Date</th>
                 <th>Date Completed</th>
                 <th>Action</th>
 
@@ -217,6 +218,13 @@
                     </td>
 
                     <td>
+                        @(request.RequiredByDate.HasValue
+                            ? request.RequiredByDate.Value
+                                .ToString("dd/MM/yyyy")
+                            : "Not specified")
+                    </td>
+
+                    <td>
 
                         @(request.DateCompleted.HasValue
                             ? request.DateCompleted.Value
@@ -245,7 +253,7 @@
             {
                 <tr>
 
-                    <td colspan="6" class="text-center">
+                    <td colspan="7" class="text-center">
 
                         No maintenance records found
                         for the selected filter.

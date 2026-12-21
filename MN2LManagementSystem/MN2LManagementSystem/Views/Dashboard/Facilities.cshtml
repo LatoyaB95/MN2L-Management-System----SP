@@ -207,6 +207,8 @@
 
                             <th>Location</th>
 
+                            <th>Required By Date</th>
+
                             <th>Status</th>
 
                             <th>Action</th>
@@ -233,6 +235,13 @@
 
                                     <td>
                                         @request.Location
+                                    </td>
+
+                                    <td>
+                                        @(request.RequiredByDate.HasValue
+                                            ? request.RequiredByDate.Value
+                                                .ToString("dd/MM/yyyy")
+                                            : "Not specified")
                                     </td>
 
                                     <td>
@@ -288,7 +297,7 @@
                         {
                             <tr>
 
-                                <td colspan="5">
+                                <td colspan="6">
                                     No requests loaded.
                                 </td>
 
