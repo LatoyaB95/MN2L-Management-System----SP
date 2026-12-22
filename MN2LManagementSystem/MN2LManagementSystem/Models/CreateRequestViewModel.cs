@@ -1,6 +1,7 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Http;
 
 namespace MN2LManagementSystem.Models
 {
@@ -35,6 +36,10 @@ namespace MN2LManagementSystem.Models
 
         [Required(ErrorMessage = "Please enter a description.")]
         public string Description { get; set; } = "";
+
+        // Optional image attachment
+        [Display(Name = "Attach Image")]
+        public IFormFile? Attachment { get; set; }
 
         // Dropdown lists
         public List<SelectListItem> Categories { get; set; }

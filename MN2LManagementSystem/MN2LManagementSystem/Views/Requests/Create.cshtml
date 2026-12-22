@@ -76,6 +76,7 @@
             <form asp-controller="Requests"
                   asp-action="Create"
                   method="post"
+                  enctype="multipart/form-data"
                   id="newRequestForm">
 
                 <div asp-validation-summary="ModelOnly"
@@ -258,6 +259,30 @@
                                   required></textarea>
 
                         <span asp-validation-for="Description"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <!-- OPTIONAL IMAGE ATTACHMENT -->
+
+                    <div class="form-group">
+
+                        <label asp-for="Attachment">
+                            Attach Image (Optional)
+                        </label>
+
+                        <input asp-for="Attachment"
+                               type="file"
+                               class="form-control"
+                               accept=".jpg,.jpeg,.png" />
+
+                        <small class="form-description">
+                            Attach an image to provide additional details
+                            about your request. Accepted formats: JPG,
+                            JPEG and PNG. Maximum file size: 5 MB.
+                        </small>
+
+                        <span asp-validation-for="Attachment"
                               class="text-danger"></span>
 
                     </div>

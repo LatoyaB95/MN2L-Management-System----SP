@@ -38,6 +38,11 @@ namespace MN2LManagementSystem.Controllers
                     r.AssignedToUserID,
                     r.RequestTitle,
                     r.Description,
+                    EXISTS (
+                        SELECT 1
+                        FROM request_attachments ra
+                        WHERE ra.RequestID = r.RequestID
+                    ) AS HasAttachment,
                     r.Location,
                     r.DateSubmitted,
                     r.RequiredByDate,
@@ -130,6 +135,9 @@ namespace MN2LManagementSystem.Controllers
 
                     Description =
                         reader.GetString("Description"),
+
+                    HasAttachment =
+                        Convert.ToBoolean(reader["HasAttachment"]),
 
                     Location =
                         reader.GetString("Location"),

@@ -107,6 +107,34 @@
 
         <p>@Model.Description</p>
 
+        <!-- REQUEST IMAGE ATTACHMENT -->
+        @if (Model.HasAttachment)
+        {
+            <hr />
+
+            <h5>Image Attachment</h5>
+
+            <div class="request-attachment">
+
+                <a asp-controller="Requests"
+                   asp-action="ViewAttachment"
+                   asp-route-id="@Model.Id"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <img src="@Url.Action("ViewAttachment", "Requests", new { id = Model.Id })"
+                         alt="Request attachment"
+                         class="request-attachment-image" />
+
+                </a>
+
+                <p class="form-description">
+                    Click the image to view it in full size.
+                </p>
+
+            </div>
+        }
+
         <hr />
 
         <h5>Progress Comments</h5>

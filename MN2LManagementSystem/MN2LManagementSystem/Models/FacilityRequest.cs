@@ -28,6 +28,8 @@ namespace MN2LManagementSystem.Models
 
         public string Description { get; set; } = "";
 
+        public bool HasAttachment { get; set; }
+
         public string Location { get; set; } = "";
 
         public string Priority { get; set; } = "Normal";

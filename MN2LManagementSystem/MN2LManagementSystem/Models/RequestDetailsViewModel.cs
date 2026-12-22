@@ -23,6 +23,8 @@ namespace MN2LManagementSystem.Models
 
         public string Description { get; set; } = "";
 
+        public bool HasAttachment { get; set; }
+
         public string AssignedTo { get; set; } = "";
 
         public DateTime DateSubmitted { get; set; }
