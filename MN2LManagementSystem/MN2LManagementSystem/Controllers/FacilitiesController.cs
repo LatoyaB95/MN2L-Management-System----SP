@@ -38,8 +38,14 @@ namespace MN2LManagementSystem.Controllers
                     r.AssignedToUserID,
                     r.RequestTitle,
                     r.Description,
+                    EXISTS (
+                        SELECT 1
+                        FROM request_attachments ra
+                        WHERE ra.RequestID = r.RequestID
+                    ) AS HasAttachment,
                     r.Location,
                     r.DateSubmitted,
+                    r.RequiredByDate,
                     r.LastUpdated,
                     r.DateCompleted,
                     r.CompletionRemarks,
@@ -130,6 +136,9 @@ namespace MN2LManagementSystem.Controllers
                     Description =
                         reader.GetString("Description"),
 
+                    HasAttachment =
+                        Convert.ToBoolean(reader["HasAttachment"]),
+
                     Location =
                         reader.GetString("Location"),
 
@@ -147,6 +156,12 @@ namespace MN2LManagementSystem.Controllers
 
                     DateSubmitted =
                         reader.GetDateTime("DateSubmitted"),
+
+                    RequiredByDate =
+                        reader.IsDBNull(
+                        reader.GetOrdinal("RequiredByDate"))
+                        ? null
+                        : reader.GetDateTime("RequiredByDate"),
 
                     LastUpdated =
                         reader.GetDateTime("LastUpdated"),

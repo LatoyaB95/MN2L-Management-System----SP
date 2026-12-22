@@ -28,6 +28,8 @@ namespace MN2LManagementSystem.Models
 
         public string Description { get; set; } = "";
 
+        public bool HasAttachment { get; set; }
+
         public string Location { get; set; } = "";
 
         public string Priority { get; set; } = "Normal";
@@ -41,6 +43,8 @@ namespace MN2LManagementSystem.Models
         public string CompletionRemarks { get; set; } = "";
 
         public DateTime DateSubmitted { get; set; } = DateTime.Now;
+
+        public DateTime? RequiredByDate { get; set; }
 
         public DateTime LastUpdated { get; set; }
 

@@ -80,6 +80,15 @@
                 </p>
 
                 <p>
+                    <strong>Required By Date:</strong>
+
+                    @(Model.RequiredByDate.HasValue
+                        ? Model.RequiredByDate.Value
+                            .ToString("dd/MM/yyyy")
+                        : "Not specified")
+                </p>
+
+                <p>
                     <strong>Date Completed:</strong>
 
                     @(Model.DateCompleted.HasValue
@@ -97,6 +106,34 @@
         <h5>Request Description</h5>
 
         <p>@Model.Description</p>
+
+        <!-- REQUEST IMAGE ATTACHMENT -->
+        @if (Model.HasAttachment)
+        {
+            <hr />
+
+            <h5>Image Attachment</h5>
+
+            <div class="request-attachment">
+
+                <a asp-controller="Requests"
+                   asp-action="ViewAttachment"
+                   asp-route-id="@Model.Id"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <img src="@Url.Action("ViewAttachment", "Requests", new { id = Model.Id })"
+                         alt="Request attachment"
+                         class="request-attachment-image" />
+
+                </a>
+
+                <p class="form-description">
+                    Click the image to view it in full size.
+                </p>
+
+            </div>
+        }
 
         <hr />
 

@@ -330,20 +330,36 @@
 
                 <div>
 
-                    <h3>Password Assistance</h3>
+                    <h3>Change Password</h3>
 
                     <p>
-                        If you need to change or reset your
-                        password, please contact the system
-                        administrator for assistance.
+                        You can update your password to keep
+                        your account secure.
                     </p>
+
+                    <a asp-controller="Account"
+                       asp-action="ChangePassword"
+                       class="btn btn-primary">
+                        Change Password
+                    </a>
 
                 </div>
 
             </div>
 
+            <div class="request-notice">
+
+                <strong>Forgot your password?</strong>
+
+                <p>
+                    Please contact the system administrator
+                    for assistance with resetting your password.
+                </p>
+
+            </div>
+
         </div>
 
-    </section>
+        </section>
 
-</div>
+        </div>

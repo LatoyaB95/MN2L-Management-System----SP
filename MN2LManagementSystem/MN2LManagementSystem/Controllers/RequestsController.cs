@@ -11,10 +11,12 @@ namespace MN2LManagementSystem.Controllers
     public class RequestsController : Controller
     {
         private readonly MySqlDataSource _dataSource;
+        private readonly IWebHostEnvironment _environment;
 
-        public RequestsController(MySqlDataSource dataSource)
+        public RequestsController(MySqlDataSource dataSource, IWebHostEnvironment environment)
         {
             _dataSource = dataSource;
+            _environment = environment;
         }
 
         public IActionResult Index()
@@ -81,62 +83,359 @@ namespace MN2LManagementSystem.Controllers
                     "Please select a valid priority level.");
             }
 
+            // Check that the required-by date is not in the past
+            if (model.RequiredByDate.HasValue &&
+                model.RequiredByDate.Value.Date < DateTime.Today)
+            {
+                ModelState.AddModelError("RequiredByDate",
+                    "The required-by date cannot be in the past.");
+            }
+
+            // Validate the optional image attachment
+            if (model.Attachment != null)
+            {
+                string extension = Path.GetExtension(
+                    model.Attachment.FileName).ToLowerInvariant();
+
+                string[] allowedExtensions =
+                    { ".jpg", ".jpeg", ".png" };
+
+                if (model.Attachment.Length == 0)
+                {
+                    ModelState.AddModelError("Attachment",
+                        "The selected image is empty.");
+                }
+                else if (model.Attachment.Length > 5 * 1024 * 1024)
+                {
+                    ModelState.AddModelError("Attachment",
+                        "The image must not exceed 5 MB.");
+                }
+                else if (!allowedExtensions.Contains(extension))
+                {
+                    ModelState.AddModelError("Attachment",
+                        "Only JPG, JPEG and PNG images are allowed.");
+                }
+                else if (!IsValidImage(model.Attachment, extension))
+                {
+                    ModelState.AddModelError("Attachment",
+                        "Please select a valid image file.");
+                }
+            }
+
             // Validate the form
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
-            // Save the request to the database
-            using (MySqlConnection connection =
-                _dataSource.CreateConnection())
+            // Save the request and optional attachment
+string? savedFileName = null;
+bool commitStarted = false;
+
+try
+{
+    using (MySqlConnection connection =
+        _dataSource.CreateConnection())
+    {
+        connection.Open();
+
+        using (MySqlTransaction transaction =
+            connection.BeginTransaction())
+        {
+            long requestID;
+
+            string query = @"INSERT INTO requests
+                    (RequesterID, CategoryID,
+                    StatusID, PriorityID,
+                    RequestTitle, Description,
+                    Location, RequiredByDate)
+                    VALUES
+                    (@RequesterID, @CategoryID,
+                    @StatusID, @PriorityID,
+                    @RequestTitle, @Description,
+                    @Location, @RequiredByDate)";
+
+            using (MySqlCommand command =
+                new MySqlCommand(query, connection,
+                    transaction))
             {
-                connection.Open();
+                command.Parameters.AddWithValue(
+                    "@RequesterID", userID);
 
-                string query = @"INSERT INTO requests
-                        (RequesterID, CategoryID,
-                         StatusID, PriorityID,
-                         RequestTitle, Description,
-                         Location)
-                        VALUES
-                        (@RequesterID, @CategoryID,
-                         @StatusID, @PriorityID,
-                         @RequestTitle, @Description,
-                         @Location)";
+                command.Parameters.AddWithValue(
+                    "@CategoryID", model.CategoryID);
 
-                using (MySqlCommand command =
-                    new MySqlCommand(query, connection))
+                command.Parameters.AddWithValue(
+                    "@StatusID", 1);
+
+                command.Parameters.AddWithValue(
+                    "@PriorityID", model.PriorityID);
+
+                command.Parameters.AddWithValue(
+                    "@RequestTitle", model.RequestTitle.Trim());
+
+                command.Parameters.AddWithValue(
+                    "@Description", model.Description.Trim());
+
+                command.Parameters.AddWithValue(
+                    "@Location", model.Location.Trim());
+
+                command.Parameters.AddWithValue(
+                    "@RequiredByDate",
+                    model.RequiredByDate.GetValueOrDefault().Date);
+
+                command.ExecuteNonQuery();
+
+                // Retrieve the newly created RequestID
+                requestID = command.LastInsertedId;
+            }
+
+            // Save the optional image attachment
+            if (model.Attachment != null)
+            {
+                savedFileName =
+                    SaveAttachment(model.Attachment);
+
+                string attachmentQuery =
+                    @"INSERT INTO request_attachments
+                    (RequestID, FileName, FilePath)
+                    VALUES
+                    (@RequestID, @FileName, @FilePath)";
+
+                using (MySqlCommand attachmentCommand =
+                    new MySqlCommand(attachmentQuery,
+                        connection, transaction))
                 {
-                    command.Parameters.AddWithValue(
-                        "@RequesterID", userID);
+                    attachmentCommand.Parameters.AddWithValue(
+                        "@RequestID", requestID);
 
-                    command.Parameters.AddWithValue(
-                        "@CategoryID", model.CategoryID);
+                    attachmentCommand.Parameters.AddWithValue(
+                        "@FileName", savedFileName);
 
-                    command.Parameters.AddWithValue(
-                        "@StatusID", 1);
+                    attachmentCommand.Parameters.AddWithValue(
+                        "@FilePath", savedFileName);
 
-                    command.Parameters.AddWithValue(
-                        "@PriorityID", model.PriorityID);
-
-                    command.Parameters.AddWithValue(
-                        "@RequestTitle", model.RequestTitle.Trim());
-
-                    command.Parameters.AddWithValue(
-                        "@Description", model.Description.Trim());
-
-                    command.Parameters.AddWithValue(
-                        "@Location", model.Location.Trim());
-
-                    command.ExecuteNonQuery();
+                    attachmentCommand.ExecuteNonQuery();
                 }
             }
+
+            // Confirm all database changes
+            commitStarted = true;
+            transaction.Commit();
+        }
+    }
+}
+catch (Exception)
+{
+    // Remove the saved image if saving failed before commit
+    if (!commitStarted && savedFileName != null)
+    {
+        DeleteAttachment(savedFileName);
+    }
+
+    ModelState.AddModelError("",
+        "The request could not be confirmed. " +
+        "Please check My Requests before trying again.");
+
+    return View(model);
+}
 
             // Display confirmation message
             TempData["SuccessMessage"] =
                 "Your request was submitted successfully.";
 
             return RedirectToAction("Create");
+        }
+
+        // Check the uploaded image file signature
+        private bool IsValidImage(IFormFile file, string extension)
+        {
+            using (BinaryReader reader =
+                new BinaryReader(file.OpenReadStream()))
+            {
+                byte[] header = reader.ReadBytes(8);
+
+                if (extension == ".jpg" || extension == ".jpeg")
+                {
+                    return header.Length >= 3 &&
+                           header[0] == 0xFF &&
+                           header[1] == 0xD8 &&
+                           header[2] == 0xFF;
+                }
+
+                if (extension == ".png")
+                {
+                    byte[] pngSignature =
+                    {
+                0x89, 0x50, 0x4E, 0x47,
+                0x0D, 0x0A, 0x1A, 0x0A
+            };
+
+                    return header.SequenceEqual(pngSignature);
+                }
+
+                return false;
+            }
+        }
+
+        // Save the uploaded image in a private folder
+        private string SaveAttachment(IFormFile attachment)
+        {
+            string uploadFolder = Path.Combine(
+                _environment.ContentRootPath,
+                "PrivateUploads",
+                "RequestAttachments");
+
+            Directory.CreateDirectory(uploadFolder);
+
+            string extension = Path.GetExtension(
+                attachment.FileName).ToLowerInvariant();
+
+            string fileName =
+                Guid.NewGuid().ToString() + extension;
+
+            string filePath = Path.Combine(
+                uploadFolder, fileName);
+
+            using (FileStream stream =
+     new FileStream(filePath, FileMode.CreateNew))
+            {
+                try
+                {
+                    attachment.CopyTo(stream);
+                }
+                catch
+                {
+                    stream.Dispose();
+                    DeleteAttachment(fileName);
+                    throw;
+                }
+            }
+
+            return fileName;
+        }
+
+        // Remove an attachment when saving fails
+        private void DeleteAttachment(string fileName)
+        {
+            string filePath = Path.Combine(
+                _environment.ContentRootPath,
+                "PrivateUploads",
+                "RequestAttachments",
+                fileName);
+
+            try
+            {
+                if (System.IO.File.Exists(filePath))
+                {
+                    System.IO.File.Delete(filePath);
+                }
+            }
+            catch (IOException)
+            {
+                // File cleanup may need to be performed manually
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // File cleanup may need to be performed manually
+            }
+        }
+
+        // Retrieve an authorized request attachment
+        [HttpGet]
+        [Authorize(Roles = "Requester,Facilities,Admin")]
+        public IActionResult ViewAttachment(int id)
+        {
+            string userID =
+                User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+
+            string fileName = "";
+
+            using (MySqlConnection connection =
+                _dataSource.CreateConnection())
+            {
+                connection.Open();
+
+                string query = @"SELECT a.FilePath
+                         FROM request_attachments a
+                         INNER JOIN requests r
+                         ON a.RequestID = r.RequestID
+                         WHERE a.RequestID = @RequestID";
+
+                // Requesters can only access their own attachments
+                if (User.IsInRole("Requester"))
+                {
+                    query += " AND r.RequesterID = @UserID";
+                }
+
+                query += " ORDER BY a.AttachmentID DESC LIMIT 1";
+
+                using (MySqlCommand command =
+                    new MySqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue(
+                        "@RequestID", id);
+
+                    if (User.IsInRole("Requester"))
+                    {
+                        command.Parameters.AddWithValue(
+                            "@UserID", userID);
+                    }
+
+                    object? result = command.ExecuteScalar();
+
+                    if (result == null || result == DBNull.Value)
+                    {
+                        return NotFound();
+                    }
+
+                    fileName = result.ToString() ?? "";
+                }
+            }
+
+            // Validate the stored filename
+            string extension =
+                Path.GetExtension(fileName).ToLowerInvariant();
+
+            if (!Guid.TryParseExact(
+                Path.GetFileNameWithoutExtension(fileName),
+                "D", out _) ||
+                fileName != Path.GetFileName(fileName))
+            {
+                return NotFound();
+            }
+
+            string contentType;
+
+            if (extension == ".jpg" || extension == ".jpeg")
+            {
+                contentType = "image/jpeg";
+            }
+            else if (extension == ".png")
+            {
+                contentType = "image/png";
+            }
+            else
+            {
+                return NotFound();
+            }
+
+            string filePath = Path.Combine(
+                _environment.ContentRootPath,
+                "PrivateUploads",
+                "RequestAttachments",
+                fileName);
+
+            // Check that the image exists
+            if (!System.IO.File.Exists(filePath))
+            {
+                return NotFound();
+            }
+
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            Response.Headers["Cache-Control"] = "no-store";
+
+            return PhysicalFile(filePath, contentType);
         }
 
 
@@ -265,7 +564,8 @@ namespace MN2LManagementSystem.Controllers
                          c.CategoryName,
                          p.PriorityName,
                          s.StatusName,
-                         r.DateSubmitted
+                         r.DateSubmitted,
+                         r.RequiredByDate
                          FROM requests r
                          INNER JOIN request_categories c
                          ON r.CategoryID = c.CategoryID
@@ -309,6 +609,12 @@ namespace MN2LManagementSystem.Controllers
                             request.DateSubmitted =
                                 Convert.ToDateTime(reader["DateSubmitted"]);
 
+                            if (reader["RequiredByDate"] != DBNull.Value)
+                            {
+                                request.RequiredByDate =
+                                    Convert.ToDateTime(reader["RequiredByDate"]);
+                            }
+
                             requests.Add(request);
                         }
                     }
@@ -337,9 +643,15 @@ namespace MN2LManagementSystem.Controllers
                 string query = @"SELECT r.RequestID,
                          r.RequestTitle,
                          r.Description,
+                         EXISTS (
+                            SELECT 1
+                            FROM request_attachments ra
+                            WHERE ra.RequestID = r.RequestID
+                         ) AS HasAttachment,
                          r.Location,
                          r.StatusID,
                          r.DateSubmitted,
+                         r.RequiredByDate,
                          r.LastUpdated,
                          r.DateCompleted,
                          r.CompletionRemarks,
@@ -413,8 +725,17 @@ namespace MN2LManagementSystem.Controllers
                             model.Description =
                                 reader["Description"].ToString() ?? "";
 
+                            model.HasAttachment =
+                                Convert.ToBoolean(reader["HasAttachment"]);
+
                             model.DateSubmitted =
                                 Convert.ToDateTime(reader["DateSubmitted"]);
+
+                            if (reader["RequiredByDate"] != DBNull.Value)
+                            {
+                                model.RequiredByDate =
+                                    Convert.ToDateTime(reader["RequiredByDate"]);
+                            }
 
                             model.LastUpdated =
                                 Convert.ToDateTime(reader["LastUpdated"]);

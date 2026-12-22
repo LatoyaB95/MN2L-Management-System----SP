@@ -79,6 +79,15 @@
                 </p>
 
                 <p>
+                    <strong>Required By Date:</strong>
+
+                    @(Model.RequiredByDate.HasValue
+                        ? Model.RequiredByDate.Value
+                            .ToString("dd/MM/yyyy")
+                        : "Not specified")
+                </p>
+
+                <p>
                     <strong>Current Status:</strong>
                     @Model.Status
                 </p>

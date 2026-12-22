@@ -100,6 +100,7 @@
             <tr>
                 <th>Reference Number</th>
                 <th>Request Title</th>
+                <th>Required By</th>
                 <th>Priority</th>
                 <th>Status</th>
                 <th>Action</th>
@@ -115,6 +116,10 @@
                     <td>@request.ReferenceNumber</td>
 
                     <td>@request.Title</td>
+
+                    <td>
+                        @(request.RequiredByDate?.ToString("MMM d, yyyy") ?? "Not specified")
+                    </td>
 
                     <td>@request.Priority</td>
 
@@ -137,7 +142,7 @@
             @if (!Model.Any())
             {
                 <tr>
-                    <td colspan="5" class="text-center">
+                    <td colspan="6" class="text-center">
                         No facilities requests found.
                     </td>
                 </tr>

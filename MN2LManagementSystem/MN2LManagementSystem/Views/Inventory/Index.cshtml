@@ -23,13 +23,22 @@
 
 <div class="container mt-4">
     <div class="card">
-    <h2 class="mb-2">Inventory</h2>
+        <h2 class="mb-2">Inventory</h2>
 
-    <p class="text-muted">
-        Monitor and manage supplies and resources.
-    </p>
+        <p class="text-muted">
+            Monitor and manage supplies and resources.
+        </p>
 
-    <!-- Summary Cards -->
+        <!-- BACK TO FACILITIES DASHBOARD -->
+        <div class="mb-3">
+            <a asp-controller="Dashboard"
+               asp-action="Facilities"
+               class="btn btn-secondary">
+                Back to Facilities Dashboard
+            </a>
+        </div>
+
+        <!-- Summary Cards -->
     <div class="dashboard-stats">
 
         <div class="stat-card stat-total">

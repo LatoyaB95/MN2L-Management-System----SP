@@ -95,6 +95,15 @@
                     @Model.DateSubmitted.ToString("dd/MM/yyyy")
                 </p>
 
+                <p>
+                    <strong>Required By Date:</strong>
+
+                    @(Model.RequiredByDate.HasValue
+                        ? Model.RequiredByDate.Value
+                            .ToString("dd/MM/yyyy")
+                        : "Not specified")
+                </p>
+
             </div>
 
         </div>
