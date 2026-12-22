@@ -258,6 +258,145 @@ namespace MN2LManagementSystem.Controllers
             return View(model);
         }
 
+        // Display Change Password page
+        [HttpGet]
+        [Authorize]
+        public IActionResult ChangePassword()
+        {
+            return View(new ChangePasswordViewModel());
+        }
+
+        // Process password change
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(
+            ChangePasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            string userID =
+                User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+
+            string staffID = "";
+            string passwordHash = "";
+
+            // Retrieve the logged-in user's password
+            using (MySqlConnection connection =
+                _dataSource.CreateConnection())
+            {
+                connection.Open();
+
+                string query = @"SELECT StaffID, PasswordHash
+                         FROM users
+                         WHERE UserID = @UserID
+                         AND IsActive = 1";
+
+                using (MySqlCommand command =
+                    new MySqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue(
+                        "@UserID", userID);
+
+                    using (MySqlDataReader reader =
+                        command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            staffID =
+                                reader["StaffID"].ToString() ?? "";
+
+                            passwordHash =
+                                reader["PasswordHash"].ToString() ?? "";
+                        }
+                        else
+                        {
+                            return Forbid();
+                        }
+                    }
+                }
+            }
+
+            // Verify the current password
+            PasswordHasher<string> hasher =
+                new PasswordHasher<string>();
+
+            PasswordVerificationResult result =
+                hasher.VerifyHashedPassword(
+                    staffID, passwordHash, model.CurrentPassword);
+
+            if (result == PasswordVerificationResult.Failed)
+            {
+                ModelState.AddModelError(
+                    "CurrentPassword",
+                    "Your current password is incorrect.");
+
+                return View(model);
+            }
+
+            // Prevent reuse of the current password
+            if (model.CurrentPassword == model.NewPassword)
+            {
+                ModelState.AddModelError(
+                    "NewPassword",
+                    "Your new password must be different from your current password.");
+
+                return View(model);
+            }
+
+            // Securely hash the new password
+            string newPasswordHash =
+                hasher.HashPassword(staffID, model.NewPassword);
+
+            // Update the password in the database
+            using (MySqlConnection connection =
+                _dataSource.CreateConnection())
+            {
+                connection.Open();
+
+                string query = @"UPDATE users
+                         SET PasswordHash = @NewPasswordHash
+                         WHERE UserID = @UserID
+                         AND IsActive = 1
+                         AND BINARY PasswordHash = @OldPasswordHash";
+
+                using (MySqlCommand command =
+                    new MySqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue(
+                        "@NewPasswordHash", newPasswordHash);
+
+                    command.Parameters.AddWithValue(
+                        "@UserID", userID);
+
+                    command.Parameters.AddWithValue(
+                        "@OldPasswordHash", passwordHash);
+
+                    int rowsAffected = command.ExecuteNonQuery();
+
+                    if (rowsAffected != 1)
+                    {
+                        ModelState.AddModelError("",
+                            "Your password could not be updated. Please try again.");
+
+                        return View(model);
+                    }
+                }
+            }
+
+            // Sign out after successful password change
+            await HttpContext.SignOutAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme);
+
+            TempData["PasswordSuccess"] =
+                "Your password was changed successfully. Please log in again.";
+
+            return RedirectToAction("Login");
+        }
+
         // Log out user
         [HttpPost]
         [Authorize]
