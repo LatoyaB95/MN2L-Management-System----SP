@@ -1,11 +1,13 @@
-﻿
+
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MN2LManagementSystem.Data;
 using MN2LManagementSystem.ViewModels;
 
 namespace MN2LManagementSystem.Controllers
 {
+    [Authorize(Roles = "Administrator")]
     public class ReportsController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -26,9 +28,6 @@ namespace MN2LManagementSystem.Controllers
 
             report.InProgressRequests = await _context.Requests
                 .CountAsync(r => r.Status == "In Progress");
-
-            report.ApprovedRequests = await _context.Requests
-                .CountAsync(r => r.Status == "Approved");
 
             report.CompletedRequests = await _context.Requests
                 .CountAsync(r => r.Status == "Completed");

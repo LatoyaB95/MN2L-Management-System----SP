@@ -1,11 +1,13 @@
-﻿
+
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MN2LManagementSystem.Data;
 using MN2LManagementSystem.Models;
 
 namespace MN2LManagementSystem.Controllers
 {
+    [Authorize(Roles = "Administrator")]
     public class InventoryController : Controller
     {
         private readonly ApplicationDbContext _context;

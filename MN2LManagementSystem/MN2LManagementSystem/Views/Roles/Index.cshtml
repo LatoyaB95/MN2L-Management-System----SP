@@ -1,0 +1,2 @@
+@model IEnumerable<Microsoft.AspNetCore.Identity.IdentityRole>
+@{ViewData["Title"]="Manage Roles";}<div class="container py-4"><h2>Manage Roles</h2><a asp-action="Create" class="btn btn-primary mb-3">Add Role</a><table class="table"><thead><tr><th>ID</th><th>Role</th></tr></thead><tbody>@foreach(var role in Model){<tr><td>@role.Id</td><td>@role.Name</td></tr>}</tbody></table></div>
