@@ -35,8 +35,8 @@
                                 <td>@user.StaffID</td>
                                 <td>@user.FullName</td>
                                 <td>@user.Email</td>
-                                <td>@(departments.GetValueOrDefault(user.UserID, "—"))</td>
-                                <td>@(roles.GetValueOrDefault(user.UserID, "—"))</td>
+                                <td>@(departments.TryGetValue(user.UserID, out var department) ? department : "—")</td>
+                                <td>@(roles.TryGetValue(user.UserID, out var role) ? role : "—")</td>
                                 <td><span class="badge @(user.IsActive ? "bg-success" : "bg-secondary")">@(user.IsActive ? "Active" : "Inactive")</span></td>
                                 <td class="text-end"><a asp-action="Edit" asp-route-id="@user.UserID" class="btn btn-sm btn-outline-primary">Edit</a></td>
                             </tr>
