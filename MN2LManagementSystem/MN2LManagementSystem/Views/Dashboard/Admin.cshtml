@@ -1,6 +1,64 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model MN2LManagementSystem.Models.AdminDashboardViewModel
 @{
-    <h1>Administrator Dashboard</h1>
+    ViewData["Title"] = "Administrator Dashboard";
 }
+<div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+        <h3>Administrator</h3>
+        <nav class="sidebar-links">
+            <a class="active" asp-controller="Dashboard" asp-action="Admin">Overview</a>
+            <a asp-controller="Users" asp-action="Index">Manage Users</a>
+            <a asp-controller="Categories" asp-action="Index">Manage Categories</a>
+            <a asp-controller="Reports" asp-action="Index">Reports</a>
+            <a asp-controller="Account" asp-action="Profile">My Profile</a>
+        </nav>
+    </aside>
+    <section class="dashboard-content">
+        <div class="dashboard-heading">
+            <h1>Administrator Dashboard</h1>
+            <p>Welcome, @User.Identity?.Name. Monitor the system and manage staff access.</p>
+        </div>
+        <div class="dashboard-stats">
+            <div class="stat-card stat-total"><p>Total Users</p><h2>@Model.TotalUsers</h2></div>
+            <div class="stat-card"><p>Active Users</p><h2>@Model.ActiveUsers</h2></div>
+            <div class="stat-card"><p>Total Requests</p><h2>@Model.TotalRequests</h2></div>
+            <div class="stat-card"><p>Active Categories</p><h2>@Model.ActiveCategories</h2></div>
+        </div>
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <h2 class="mb-0">Recent Requests</h2>
+                        <a asp-controller="Reports" asp-action="Index">View reports</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead><tr><th>Reference</th><th>Request</th><th>Requester</th><th>Status</th><th>Date</th></tr></thead>
+                            <tbody>
+                                @foreach (var request in Model.RecentRequests)
+                                {
+                                    <tr><td>REQ-@request.RequestID.ToString("D3")</td><td>@request.RequestTitle</td><td>@request.RequesterName</td><td>@request.StatusName</td><td>@request.DateSubmitted.ToString("dd MMM yyyy")</td></tr>
+                                }
+                                @if (!Model.RecentRequests.Any())
+                                {
+                                    <tr><td colspan="5" class="text-center text-muted py-4">No requests have been submitted yet.</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card">
+                    <h2>Administration</h2>
+                    <p class="text-muted">Manage the people and request types that keep the system running.</p>
+                    <div class="d-grid gap-2">
+                        <a asp-controller="Users" asp-action="Index" class="btn-primary text-center">Manage User Accounts</a>
+                        <a asp-controller="Categories" asp-action="Index" class="btn btn-outline-primary">Manage Categories</a>
+                        <a asp-controller="Reports" asp-action="Index" class="btn btn-outline-primary">View System Reports</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

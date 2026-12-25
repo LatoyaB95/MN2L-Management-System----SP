@@ -1,5 +1,53 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model IEnumerable<MN2LManagementSystem.Models.AdminUserViewModel>
 @{
+    ViewData["Title"] = "Manage Users";
+    var roles = ViewBag.UserRoles as IDictionary<int, string> ?? new Dictionary<int, string>();
+    var departments = ViewBag.UserDepartments as IDictionary<int, string> ?? new Dictionary<int, string>();
 }
+<div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+        <h3>Administrator</h3>
+        <nav class="sidebar-links">
+            <a asp-controller="Dashboard" asp-action="Admin">Overview</a>
+            <a class="active" asp-controller="Users" asp-action="Index">Manage Users</a>
+            <a asp-controller="Categories" asp-action="Index">Manage Categories</a>
+            <a asp-controller="Reports" asp-action="Index">Reports</a>
+            <a asp-controller="Account" asp-action="Profile">My Profile</a>
+        </nav>
+    </aside>
+    <section class="dashboard-content">
+        <div class="dashboard-heading d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div><h1>Manage Users</h1><p>View staff accounts, update details and manage system access.</p></div>
+            <a asp-action="Create" class="btn-primary">Add New User</a>
+        </div>
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        }
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>Staff ID</th><th>Name</th><th>Email</th><th>Department</th><th>Role</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td>@user.StaffID</td>
+                                <td>@user.FullName</td>
+                                <td>@user.Email</td>
+                                <td>@(departments.GetValueOrDefault(user.UserID, "—"))</td>
+                                <td>@(roles.GetValueOrDefault(user.UserID, "—"))</td>
+                                <td><span class="badge @(user.IsActive ? "bg-success" : "bg-secondary")">@(user.IsActive ? "Active" : "Inactive")</span></td>
+                                <td class="text-end"><a asp-action="Edit" asp-route-id="@user.UserID" class="btn btn-sm btn-outline-primary">Edit</a></td>
+                            </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr><td colspan="7" class="text-center text-muted py-4">No user accounts found.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>

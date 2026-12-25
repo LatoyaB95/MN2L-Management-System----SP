@@ -178,7 +178,50 @@ namespace MN2LManagementSystem.Controllers
         [Authorize(Roles = "Admin")]
         public IActionResult Admin()
         {
-            return View();
+            var model = new AdminDashboardViewModel();
+
+            using (var connection = _dataSource.OpenConnection())
+            {
+                using (var command = new MySqlCommand(
+                    "SELECT COUNT(*) FROM users", connection))
+                    model.TotalUsers = Convert.ToInt32(command.ExecuteScalar());
+
+                using (var command = new MySqlCommand(
+                    "SELECT COUNT(*) FROM users WHERE IsActive = 1", connection))
+                    model.ActiveUsers = Convert.ToInt32(command.ExecuteScalar());
+
+                using (var command = new MySqlCommand(
+                    "SELECT COUNT(*) FROM requests", connection))
+                    model.TotalRequests = Convert.ToInt32(command.ExecuteScalar());
+
+                using (var command = new MySqlCommand(
+                    "SELECT COUNT(*) FROM request_categories WHERE IsActive = 1", connection))
+                    model.ActiveCategories = Convert.ToInt32(command.ExecuteScalar());
+
+                const string recentSql = @"SELECT r.RequestID, r.RequestTitle,
+                                                  CONCAT(u.FirstName, ' ', u.LastName) AS RequesterName,
+                                                  s.StatusName, r.DateSubmitted
+                                           FROM requests r
+                                           INNER JOIN users u ON u.UserID = r.RequesterID
+                                           INNER JOIN request_statuses s ON s.StatusID = r.StatusID
+                                           ORDER BY r.DateSubmitted DESC, r.RequestID DESC
+                                           LIMIT 6";
+                using var commandRecent = new MySqlCommand(recentSql, connection);
+                using var reader = commandRecent.ExecuteReader();
+                while (reader.Read())
+                {
+                    model.RecentRequests.Add(new AdminRecentRequest
+                    {
+                        RequestID = Convert.ToInt32(reader["RequestID"]),
+                        RequestTitle = reader["RequestTitle"].ToString() ?? "",
+                        RequesterName = reader["RequesterName"].ToString() ?? "",
+                        StatusName = reader["StatusName"].ToString() ?? "",
+                        DateSubmitted = Convert.ToDateTime(reader["DateSubmitted"])
+                    });
+                }
+            }
+
+            return View(model);
         }
     }
 }
