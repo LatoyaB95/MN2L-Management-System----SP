@@ -19,7 +19,7 @@ namespace MN2LManagementSystem.Controllers
 
         // MEMBER A - REQUESTER DASHBOARD
 
-        [Authorize(Roles = "Requester")]
+        [Authorize(Roles = "Requester,Admin")]
         public IActionResult Requester()
         {
             RequesterDashboardViewModel model =
@@ -134,7 +134,7 @@ namespace MN2LManagementSystem.Controllers
 
         // MEMBER B - FACILITIES DASHBOARD
 
-        [Authorize(Roles = "Facilities")]
+        [Authorize(Roles = "Facilities,Admin")]
         public IActionResult Facilities()
         {
             var requests =
