@@ -26,7 +26,7 @@ namespace MN2LManagementSystem.Controllers
 
         // Display the new request form
         [HttpGet]
-        [Authorize(Roles = "Requester")]
+        [Authorize(Roles = "Requester,Admin")]
         public IActionResult Create()
         {
             CreateRequestViewModel model =

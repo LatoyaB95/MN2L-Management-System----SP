@@ -1,5 +1,30 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model MN2LManagementSystem.Models.AdminUserViewModel
 @{
+    ViewData["Title"] = "Add User";
+}
+<div class="container">
+    <div class="dashboard-heading"><h1>Add User Account</h1><p>Create a staff account and assign the appropriate system role.</p></div>
+    <div class="card">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row">
+                <div class="col-md-6 form-group"><label asp-for="StaffID"></label><input asp-for="StaffID" class="form-control" /><span asp-validation-for="StaffID" class="text-danger"></span></div>
+                <div class="col-md-6 form-group"><label asp-for="Email"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
+                <div class="col-md-6 form-group"><label asp-for="FirstName"></label><input asp-for="FirstName" class="form-control" /><span asp-validation-for="FirstName" class="text-danger"></span></div>
+                <div class="col-md-6 form-group"><label asp-for="LastName"></label><input asp-for="LastName" class="form-control" /><span asp-validation-for="LastName" class="text-danger"></span></div>
+                <div class="col-md-6 form-group"><label asp-for="PhoneNumber"></label><input asp-for="PhoneNumber" class="form-control" /><span asp-validation-for="PhoneNumber" class="text-danger"></span></div>
+                <div class="col-md-6 form-group"><label asp-for="JobTitle"></label><input asp-for="JobTitle" class="form-control" /></div>
+                <div class="col-md-6 form-group"><label asp-for="DepartmentID"></label><select asp-for="DepartmentID" asp-items="Model.Departments" class="form-control"><option value="">Select department</option></select><span asp-validation-for="DepartmentID" class="text-danger"></span></div>
+                <div class="col-md-6 form-group"><label asp-for="RoleID"></label><select asp-for="RoleID" asp-items="Model.Roles" class="form-control"><option value="">Select role</option></select><span asp-validation-for="RoleID" class="text-danger"></span></div>
+                <div class="col-md-6 form-group"><label asp-for="Password">Temporary password</label><input asp-for="Password" type="password" class="form-control" autocomplete="new-password" /><span asp-validation-for="Password" class="text-danger"></span></div>
+                <div class="col-md-6 form-group d-flex align-items-end"><div class="form-check mb-2"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Account active</label></div></div>
+            </div>
+            <button type="submit" class="btn-primary">Create Account</button>
+            <a asp-action="Index" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
 }

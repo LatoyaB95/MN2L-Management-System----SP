@@ -1,5 +1,224 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model IEnumerable<MN2LManagementSystem.Models.AdminUserViewModel>
+
 @{
+    ViewData["Title"] = "Manage Users";
+
+    var roles = ViewBag.UserRoles as IDictionary<int, string>
+                ?? new Dictionary<int, string>();
+
+    var departments = ViewBag.UserDepartments as IDictionary<int, string>
+                      ?? new Dictionary<int, string>();
+
+    var searchTerm = ViewBag.SearchTerm as string ?? "";
 }
+
+<div class="dashboard-layout">
+
+    <!-- Administrator Sidebar -->
+    <aside class="dashboard-sidebar">
+
+        <h3>Administrator</h3>
+
+        <nav class="sidebar-links">
+
+            <a asp-controller="Dashboard"
+               asp-action="Admin">
+                Overview
+            </a>
+
+            <a class="active"
+               asp-controller="Users"
+               asp-action="Index">
+                Manage Users
+            </a>
+
+            <a asp-controller="Categories"
+               asp-action="Index">
+                Manage Categories
+            </a>
+
+            <a asp-controller="Reports"
+               asp-action="Index">
+                Reports
+            </a>
+
+            <a asp-controller="Account"
+               asp-action="Profile">
+                My Profile
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <section class="dashboard-content">
+
+        <!-- Page Heading -->
+        <div class="dashboard-heading d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+                <h1>Manage Users</h1>
+
+                <p>
+                    View staff accounts, update details and manage system access.
+                </p>
+            </div>
+
+            <a asp-controller="Users"
+               asp-action="Create"
+               class="btn-primary">
+                Add New User
+            </a>
+
+        </div>
+
+        <!-- Success Message -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <!-- Search Section -->
+        <div class="card mb-4">
+
+            <div class="card-body">
+
+                <form asp-controller="Users"
+                      asp-action="Index"
+                      method="get">
+
+                    <div class="input-group">
+
+                        <input type="text"
+                               name="searchTerm"
+                               value="@searchTerm"
+                               class="form-control"
+                               placeholder="Search by Staff ID, name or email..."
+                               aria-label="Search users" />
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            <i class="fas fa-search"></i>
+                            Search
+                        </button>
+
+                        <a asp-controller="Users"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary">
+                            Clear
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <!-- Users Table -->
+        <div class="card">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Staff ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+
+                                <td>
+                                    @user.StaffID
+                                </td>
+
+                                <td>
+                                    @user.FullName
+                                </td>
+
+                                <td>
+                                    @user.Email
+                                </td>
+
+                                <td>
+                                    @(departments.TryGetValue(user.UserID, out var department)
+                                        ? department
+                                        : "—")
+                                </td>
+
+                                <td>
+                                    @(roles.TryGetValue(user.UserID, out var role)
+                                        ? role
+                                        : "—")
+                                </td>
+
+                                <td>
+                                    <span class="badge @(user.IsActive ? "bg-success" : "bg-secondary")">
+                                        @(user.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </td>
+
+                                <td class="text-end">
+
+                                    <a asp-controller="Users"
+                                       asp-action="Edit"
+                                       asp-route-id="@user.UserID"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Edit
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7"
+                                    class="text-center text-muted py-4">
+
+                                    @if (!string.IsNullOrWhiteSpace(searchTerm))
+                                    {
+                                        <span>
+                                            No users found matching "@searchTerm".
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>
+                                            No user accounts found.
+                                        </span>
+                                    }
+
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>

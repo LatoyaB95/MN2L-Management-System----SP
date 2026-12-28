@@ -9,7 +9,7 @@ using MN2LManagementSystem.Models;
 
 namespace MN2LManagementSystem.Controllers
 {
-    [Authorize(Roles = "Facilities")]
+    [Authorize(Roles = "Facilities,Admin")]
     public class FacilitiesController : Controller
     {
         private readonly MySqlDataSource _dataSource;
