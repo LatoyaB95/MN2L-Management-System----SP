@@ -1,0 +1,158 @@
+﻿@model List<MN2LManagementSystem.Models.Notification>
+
+@{
+    ViewData["Title"] = "Notifications";
+    Layout = "_Layout";
+}
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar">
+
+        <h3>Staff Portal</h3>
+
+        <nav class="sidebar-links">
+
+            <a asp-controller="Dashboard"
+               asp-action="Requester">
+                Dashboard
+            </a>
+
+            <a asp-controller="Requests"
+               asp-action="Create">
+                New Request
+            </a>
+
+            <a asp-controller="Requests"
+               asp-action="MyRequests">
+                My Requests
+            </a>
+
+            <a asp-controller="Notifications"
+               asp-action="Index"
+               class="notification-link active">
+
+                Notifications
+
+                @await Component.InvokeAsync("UnreadNotifications")
+
+            </a>
+
+            <a asp-controller="Account"
+               asp-action="Profile">
+                My Profile
+            </a>
+
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                <button type="submit"
+                        class="logout-button">
+                    Logout
+                </button>
+
+            </form>
+
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <section class="dashboard-content">
+
+        <div class="dashboard-heading">
+
+            <h1>Notifications</h1>
+
+            <p>
+                Stay informed about updates to your requests.
+            </p>
+
+        </div>
+
+        <div class="dashboard-panel">
+
+            <div class="notification-panel-header">
+
+                <h2>My Notifications</h2>
+
+                @if (Model.Exists(n => !n.IsRead))
+                {
+                    <form asp-controller="Notifications"
+                          asp-action="MarkAllAsRead"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit"
+                                class="btn-outline">
+                            Mark All as Read
+                        </button>
+
+                    </form>
+                }
+
+            </div>
+
+            @if (Model.Count == 0)
+            {
+                <p>You have no notifications at this time.</p>
+            }
+            else
+            {
+                @foreach (var notification in Model)
+                {
+                    <div class="notification-item
+                        @(notification.IsRead ? "read" : "unread")">
+
+                        <div class="notification-heading">
+
+                            <h3>@notification.Title</h3>
+
+                            @if (!notification.IsRead)
+                            {
+                                <span class="notification-badge">
+                                    New
+                                </span>
+                            }
+
+                        </div>
+
+                        <p>@notification.Message</p>
+
+                        <p class="notification-date">
+                            @notification.DateCreated.ToString(
+                                "MMM d, yyyy - h:mm tt")
+                        </p>
+
+                        @if (notification.RequestID.HasValue)
+                        {
+                            <form asp-controller="Notifications"
+                                  asp-action="MarkAsRead"
+                                  method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@notification.NotificationID" />
+
+                                <button type="submit"
+                                        class="btn-outline">
+                                    View Request
+                                </button>
+
+                            </form>
+                        }
+
+                    </div>
+                }
+            }
+
+        </div>
+
+    </section>
+
+</div>
