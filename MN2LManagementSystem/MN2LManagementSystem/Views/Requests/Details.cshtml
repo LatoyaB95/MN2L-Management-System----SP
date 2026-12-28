@@ -1,5 +1,462 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model MN2LManagementSystem.Models.RequestDetailsViewModel
+
 @{
+    ViewData["Title"] = "Request Details";
+    Layout = "_Layout";
+
+    bool normalProgress =
+        Model.StatusID >= 1 && Model.StatusID <= 4;
 }
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="dashboard-sidebar">
+
+        <h3>Staff Portal</h3>
+
+        <nav class="sidebar-links">
+
+            <a asp-controller="Dashboard"
+               asp-action="Requester">
+                Dashboard
+            </a>
+
+            <a asp-controller="Requests"
+               asp-action="Create">
+                New Request
+            </a>
+
+            <a asp-controller="Requests"
+               asp-action="MyRequests"
+               class="active">
+                My Requests
+            </a>
+
+            <a asp-controller="Notifications"
+               asp-action="Index"
+               class="notification-link">
+
+                Notifications
+
+                @await Component.InvokeAsync("UnreadNotifications")
+
+            </a>
+
+            <a asp-controller="Account"
+               asp-action="Profile">
+                My Profile
+            </a>
+
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                <button type="submit"
+                        class="logout-button">
+                    Logout
+                </button>
+
+            </form>
+
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <section class="dashboard-content">
+
+        <a asp-controller="Requests"
+           asp-action="MyRequests"
+           class="back-link">
+            &larr; Back to My Requests
+        </a>
+
+        <div class="dashboard-heading">
+
+            <h1>Request Details</h1>
+
+            <p>
+                View request information, status and progress updates.
+            </p>
+
+        </div>
+
+        <!-- REQUEST INFORMATION -->
+
+        <div class="dashboard-panel">
+
+            <div class="request-detail-header">
+
+                <div>
+
+                    <p class="request-reference">
+                        REQ-@Model.RequestID.ToString("D3")
+                    </p>
+
+                    <h2>@Model.RequestTitle</h2>
+
+                </div>
+
+                <span class="request-status @Model.StatusName.ToLower().Replace(" ", "-")">
+                    @Model.StatusName
+                </span>
+
+            </div>
+
+            <div class="request-detail-grid">
+
+                <div class="detail-item">
+                    <span class="detail-label">Requested By</span>
+                    <p>@Model.RequesterName</p>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Department</span>
+                    <p>@Model.DepartmentName</p>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Request Category</span>
+                    <p>@Model.CategoryName</p>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Location / Room</span>
+                    <p>@Model.Location</p>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Date Submitted</span>
+                    <p>
+                        @Model.DateSubmitted.ToString("MMMM d, yyyy")
+                    </p>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Required By Date</span>
+                    <p>
+                        @(Model.RequiredByDate?.ToString("MMMM d, yyyy") ?? "Not specified")
+                    </p>
+                </div>
+
+                <div class="detail-item">
+
+                    <span class="detail-label">Priority Level</span>
+
+                    <p>
+                        <span class="request-priority @Model.PriorityName.ToLower()">
+                            @Model.PriorityName
+                        </span>
+                    </p>
+
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Assigned To</span>
+                    <p>@Model.AssignedTo</p>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Last Updated</span>
+                    <p>
+                        @Model.LastUpdated.ToString("MMMM d, yyyy")
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- REQUEST DESCRIPTION -->
+
+            <div class="detail-section">
+
+                <h3>Request Description</h3>
+
+                <p>@Model.Description</p>
+
+            </div>
+            <!-- REQUEST ATTACHMENT -->
+            @if (Model.HasAttachment)
+            {
+                <div class="detail-section">
+
+                    <h3>Image Attachment</h3>
+
+                    <div class="request-attachment">
+
+                        <a asp-controller="Requests"
+                           asp-action="ViewAttachment"
+                           asp-route-id="@Model.RequestID"
+                           target="_blank"
+                           rel="noopener noreferrer">
+
+                            <img src="@Url.Action("ViewAttachment", "Requests", new { id = Model.RequestID })"
+                                 alt="Request attachment"
+                                 class="request-attachment-image" />
+
+                        </a>
+
+                        <p class="form-description">
+                            Click the image to view it in full size.
+                        </p>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+        <!-- REQUEST PROGRESS -->
+
+        <div class="dashboard-panel">
+
+            <h2>Request Progress</h2>
+
+            @if (normalProgress)
+            {
+                <div class="request-progress">
+
+                    <div class="progress-step done">
+
+                        <div class="step-circle">&#10003;</div>
+
+                        <p>Submitted</p>
+
+                        <small>
+                            @Model.DateSubmitted.ToString("MMM d, yyyy")
+                        </small>
+
+                    </div>
+
+                    <div class="progress-step @(Model.StatusID >= 2 ? "done" : "")">
+
+                        <div class="step-circle">
+
+                            @if (Model.StatusID >= 2)
+                            {
+                                <span>&#10003;</span>
+                            }
+                            else
+                            {
+                                <span>2</span>
+                            }
+
+                        </div>
+
+                        <p>Assigned</p>
+
+                        <small>
+                            @(Model.StatusID >= 2
+                                ? "Assigned"
+                                : "Awaiting assignment")
+                        </small>
+
+                    </div>
+
+                    <div class="progress-step @(Model.StatusID == 3 ? "current" : Model.StatusID == 4 ? "done" : "")">
+
+                        <div class="step-circle">
+
+                            @if (Model.StatusID == 4)
+                            {
+                                <span>&#10003;</span>
+                            }
+                            else
+                            {
+                                <span>3</span>
+                            }
+
+                        </div>
+
+                        <p>In Progress</p>
+
+                        <small>
+                            @(Model.StatusID >= 3
+                                ? "Processing started"
+                                : "Awaiting processing")
+                        </small>
+
+                    </div>
+
+                    <div class="progress-step @(Model.StatusID == 4 ? "done" : "")">
+
+                        <div class="step-circle">
+
+                            @if (Model.StatusID == 4)
+                            {
+                                <span>&#10003;</span>
+                            }
+                            else
+                            {
+                                <span>4</span>
+                            }
+
+                        </div>
+
+                        <p>Completed</p>
+
+                        <small>
+
+                            @if (Model.DateCompleted.HasValue)
+                            {
+                                @Model.DateCompleted.Value.ToString("MMM d, yyyy")
+                            }
+                            else if (Model.StatusID == 4)
+                            {
+                                <span>Completed</span>
+                            }
+                            else
+                            {
+                                <span>Awaiting completion</span>
+                            }
+
+                        </small>
+
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                <div class="attachment-box">
+
+                    <p>
+                        This request is currently
+                        <strong>@Model.StatusName.ToLower()</strong>.
+                    </p>
+
+                </div>
+            }
+
+        </div>
+
+        <!-- ACTIVITY HISTORY -->
+
+        <div class="dashboard-panel">
+
+            <h2>Activity and Updates</h2>
+
+            <div class="activity-timeline">
+
+                @foreach (var activity in Model.Activities)
+                {
+                    <div class="activity-item">
+
+                        <div class="activity-dot"></div>
+
+                        <div class="activity-content">
+
+                            <h3>
+                                @if (activity.StatusName != "")
+                                {
+                                    <span>
+                                        Status: @activity.StatusName
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>Request updated</span>
+                                }
+                            </h3>
+
+                            <span class="activity-date">
+                                @activity.DateUpdated.ToString("MMMM d, yyyy")
+                            </span>
+
+                            <p>@activity.Remarks</p>
+
+                            <small>
+                                Updated by: @activity.UpdatedBy
+                            </small>
+
+                        </div>
+
+                    </div>
+                }
+
+                @if (Model.Activities.Count == 0)
+                {
+                    <p>
+                        No additional activity updates have been recorded.
+                    </p>
+                }
+
+                <div class="activity-item">
+
+                    <div class="activity-dot"></div>
+
+                    <div class="activity-content">
+
+                        <h3>Request submitted</h3>
+
+                        <span class="activity-date">
+                            @Model.DateSubmitted.ToString("MMMM d, yyyy")
+                        </span>
+
+                        <p>
+                            Your request was successfully submitted.
+                        </p>
+
+                        <small>
+                            Submitted by: @Model.RequesterName
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- COMPLETION REMARKS -->
+
+        <div class="dashboard-panel">
+
+            <h2>Completion Remarks</h2>
+
+            <div class="attachment-box">
+
+                @if (!string.IsNullOrWhiteSpace(Model.CompletionRemarks))
+                {
+                    <p>@Model.CompletionRemarks</p>
+                }
+                else if (Model.StatusID == 4)
+                {
+                    <p>No completion remarks were provided.</p>
+                }
+                else
+                {
+                    <p>No completion remarks are currently available.</p>
+                }
+
+                @if (Model.DateCompleted.HasValue)
+                {
+                    <p>
+                        <strong>Date Completed:</strong>
+                        @Model.DateCompleted.Value.ToString("MMMM d, yyyy")
+                    </p>
+                }
+
+            </div>
+
+        </div>
+
+        <!-- PAGE ACTIONS -->
+
+        <div class="form-actions">
+
+            <a asp-controller="Requests"
+               asp-action="MyRequests"
+               class="btn-primary">
+                Back to My Requests
+            </a>
+
+        </div>
+
+    </section>
+
+</div>

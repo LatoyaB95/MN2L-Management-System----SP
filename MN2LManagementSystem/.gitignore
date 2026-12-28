@@ -13,3 +13,6 @@ obj/
 # Temporary files
 *.tmp
 *.cache
+
+# Ignore uploaded request attachments
+**/PrivateUploads/

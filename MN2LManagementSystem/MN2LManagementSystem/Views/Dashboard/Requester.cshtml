@@ -1,8 +1,186 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@model MN2LManagementSystem.Models.RequesterDashboardViewModel
 
-    <h1>Requester Dashboar</h1>
-    <p>Welcome to the Facilities Request page</p>
+@{
+    ViewData["Title"] = "Staff Dashboard";
+    Layout = "_Layout";
 }
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar">
+
+        <h3>Staff Portal</h3>
+
+        <nav class="sidebar-links">
+
+            <a asp-controller="Dashboard"
+               asp-action="Requester"
+               class="active">
+                Dashboard
+            </a>
+
+            <a asp-controller="Requests"
+               asp-action="Create">
+                New Request
+            </a>
+
+            <a asp-controller="Requests"
+               asp-action="MyRequests">
+                My Requests
+            </a>
+
+            <a asp-controller="Notifications"
+               asp-action="Index"
+               class="notification-link">
+
+                Notifications
+
+                @await Component.InvokeAsync("UnreadNotifications")
+
+            </a>
+
+            <a asp-controller="Account"
+               asp-action="Profile">
+                My Profile
+            </a>
+
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                <button type="submit" class="logout-button">
+                    Logout
+                </button>
+
+            </form>
+
+        </nav>
+
+    </aside>
+
+    <!-- MAIN DASHBOARD CONTENT -->
+    <section class="dashboard-content">
+
+        <div class="dashboard-heading">
+            <h1>Welcome, @Model.StaffName!</h1>
+            <p>Manage and track your facilities and resource requests.</p>
+        </div>
+
+        <!-- SUMMARY CARDS -->
+        <div class="dashboard-stats">
+
+            <div class="stat-card stat-total">
+                <p>Total Requests</p>
+                <h2>@Model.TotalRequests</h2>
+            </div>
+
+            <div class="stat-card stat-pending">
+                <p>Pending Requests</p>
+                <h2>@Model.PendingRequests</h2>
+            </div>
+
+            <div class="stat-card stat-progress">
+                <p>In Progress</p>
+                <h2>@Model.InProgressRequests</h2>
+            </div>
+
+            <div class="stat-card stat-completed">
+                <p>Completed</p>
+                <h2>@Model.CompletedRequests</h2>
+            </div>
+
+        </div>
+
+        <!-- QUICK ACTIONS -->
+        <div class="dashboard-panel">
+
+            <h2>Quick Actions</h2>
+
+            <div class="quick-actions">
+
+                <a asp-controller="Requests"
+                   asp-action="Create"
+                   class="btn-primary">
+                    + Submit New Request
+                </a>
+
+                <a asp-controller="Requests"
+                   asp-action="MyRequests"
+                   class="btn-outline">
+                    View My Requests
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- RECENT REQUESTS -->
+        <div class="dashboard-panel">
+
+            <h2>Recent Requests</h2>
+
+            <div class="table-responsive">
+
+                <table class="dashboard-table">
+
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Request Title</th>
+                            <th>Category</th>
+                            <th>Date Submitted</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model.RecentRequests.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="5">
+                                    No requests have been submitted yet.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var request in Model.RecentRequests)
+                            {
+                                string statusClass = request.StatusName
+                                    .ToLower().Replace(" ", "-");
+
+                                <tr>
+                                    <td>
+                                        REQ-@request.RequestID.ToString("D3")
+                                    </td>
+
+                                    <td>@request.RequestTitle</td>
+
+                                    <td>@request.CategoryName</td>
+
+                                    <td>
+                                        @request.DateSubmitted.ToString("MMM d, yyyy")
+                                    </td>
+
+                                    <td>
+                                        <span class="request-status @statusClass">
+                                            @request.StatusName
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>

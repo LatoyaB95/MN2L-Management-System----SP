@@ -1,0 +1,116 @@
+﻿@model IEnumerable<MN2LManagementSystem.Models.Inventory>
+
+@{
+    ViewData["Title"] = "View Inventory";
+}
+
+<div class="container mt-4">
+    <div class="card">
+
+
+    <h2>View Inventory</h2>
+
+    <p class="text-muted">
+        View and manage existing inventory items.
+    </p>
+
+    <a asp-controller="Inventory"
+       asp-action="Create"
+           class="btn btn-primary mb-3 align-self-start">
+        Add New Item
+    </a>
+
+    <div class="card shadow-sm p-4">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+                    <tr>
+                        <th>Item ID</th>
+                        <th>Item Name</th>
+                        <th>Category</th>
+                        <th>Quantity</th>
+                        <th>Unit</th>
+                        <th>Minimum Stock Level</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.ItemID</td>
+                            <td>@item.ItemName</td>
+                            <td>@item.CategoryName</td>
+                            <td>@item.QuantityInStock</td>
+                            <td>@item.UnitOfMeasure</td>
+                            <td>@item.ReorderLevel</td>
+
+                            <td>
+                                @if (!item.IsActive)
+                                {
+                                    <span class="badge bg-secondary">
+                                        Inactive
+                                    </span>
+                                }
+                                else if (item.QuantityInStock == 0)
+                                {
+                                    <span class="badge bg-danger">
+                                        Out of Stock
+                                    </span>
+                                }
+                                else if (item.QuantityInStock <= item.ReorderLevel)
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        Low Stock
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">
+                                        Available
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                <a asp-controller="Inventory"
+                                   asp-action="Edit"
+                                   asp-route-id="@item.ItemID"
+                                   class="btn btn-primary btn-sm">
+                                    Edit
+                                </a>
+                            </td>
+                        </tr>
+                    }
+
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center">
+                                No inventory items found.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+   
+
+    <a asp-controller="Inventory"
+       asp-action="Index"
+           class="btn btn-secondary mt-3 align-self-start">
+        Back
+    </a>
+    </div>
+</div>

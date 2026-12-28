@@ -1,5 +1,343 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model MN2LManagementSystem.Models.CreateRequestViewModel
+
 @{
+    ViewData["Title"] = "Submit New Request";
+    Layout = "_Layout";
 }
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar">
+
+        <h3>Staff Portal</h3>
+
+        <nav class="sidebar-links">
+
+            <a asp-controller="Dashboard"
+               asp-action="Requester">
+                Dashboard
+            </a>
+
+            <a asp-controller="Requests"
+               asp-action="Create"
+               class="active">
+                New Request
+            </a>
+
+            <a asp-controller="Requests"
+               asp-action="MyRequests">
+                My Requests
+            </a>
+
+            <a asp-controller="Notifications"
+               asp-action="Index"
+               class="notification-link">
+
+                Notifications
+
+                @await Component.InvokeAsync("UnreadNotifications")
+
+            </a>
+
+            <a asp-controller="Account"
+               asp-action="Profile">
+                My Profile
+            </a>
+
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                <button type="submit" class="logout-button">
+                    Logout
+                </button>
+
+            </form>
+
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <section class="dashboard-content">
+
+        <div class="dashboard-heading">
+
+            <h1>Submit New Request</h1>
+
+            <p>
+                Complete the form below to request resources
+                or services from the Facilities Department.
+            </p>
+
+        </div>
+
+        <div class="dashboard-panel request-form">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="success-message" role="status">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            <form asp-controller="Requests"
+                  asp-action="Create"
+                  method="post"
+                  enctype="multipart/form-data"
+                  id="newRequestForm">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger">
+                </div>
+
+                <!-- REQUESTER INFORMATION -->
+
+                <div class="form-section">
+
+                    <h2>Requester Information</h2>
+
+                    <p class="form-description">
+                        Your information will be automatically
+                        retrieved from your account.
+                        Fields marked with an asterisk
+                        (<span class="required-star">*</span>)
+                        are required.
+                    </p>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="RequesterName">
+                                Full Name
+                            </label>
+
+                            <input type="text"
+                                   id="RequesterName"
+                                   class="form-control"
+                                   value="@Model.RequesterName"
+                                   readonly />
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="Department">
+                                Department
+                            </label>
+
+                            <input type="text"
+                                   id="Department"
+                                   class="form-control"
+                                   value="@Model.Department"
+                                   readonly />
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- REQUEST INFORMATION -->
+
+                <div class="form-section">
+
+                    <h2>Request Information</h2>
+
+                    <p class="form-description">
+                        Fields marked with an asterisk (*) are required.
+                    </p>
+
+                    <div class="form-group">
+
+                        <label asp-for="CategoryID">
+                            Request Category
+                            <span class="required-star">*</span>
+                        </label>
+
+                        <select asp-for="CategoryID"
+                                asp-items="Model.Categories"
+                                class="form-control"
+                                required>
+
+                            <option value="">
+                                Select a request category
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="CategoryID"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label asp-for="RequestTitle">
+                            Request Title
+                            <span class="required-star">*</span>
+                        </label>
+
+                        <input asp-for="RequestTitle"
+                               class="form-control"
+                               placeholder="Enter a brief title for your request"
+                               maxlength="100"
+                               required />
+
+                        <span asp-validation-for="RequestTitle"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label asp-for="Location">
+                                Location / Room Number
+                                <span class="required-star">*</span>
+                            </label>
+
+                            <input asp-for="Location"
+                                   class="form-control"
+                                   placeholder="e.g. Library, Room 12"
+                                   maxlength="150"
+                                   required />
+
+                            <span asp-validation-for="Location"
+                                  class="text-danger"></span>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label asp-for="PriorityID">
+                                Priority Level
+                                <span class="required-star">*</span>
+                            </label>
+
+                            <select asp-for="PriorityID"
+                                    asp-items="Model.Priorities"
+                                    class="form-control"
+                                    required>
+                            </select>
+
+                            <span asp-validation-for="PriorityID"
+                                  class="text-danger"></span>
+
+                        </div>
+
+                    </div>
+
+                    
+                    <div class="form-group">
+                        <label asp-for="RequiredByDate">
+                            Required By Date
+                            <span class="required-star">*</span>
+                        </label>
+
+                        <input asp-for="RequiredByDate"
+                               type="date"
+                               class="form-control"
+                               min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                               required />
+
+                        <small class="form-description">
+                            Select the date by which the requested
+                            items or services are needed.
+                        </small>
+
+                        <span asp-validation-for="RequiredByDate"
+                              class="text-danger"></span>
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label asp-for="Description">
+                            Request Description
+                            <span class="required-star">*</span>
+                        </label>
+
+                        <textarea asp-for="Description"
+                                  class="form-control"
+                                  rows="5"
+                                  placeholder="Provide details about your request, including quantities where applicable."
+                                  required></textarea>
+
+                        <span asp-validation-for="Description"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <!-- OPTIONAL IMAGE ATTACHMENT -->
+
+                    <div class="form-group">
+
+                        <label asp-for="Attachment">
+                            Attach Image (Optional)
+                        </label>
+
+                        <input asp-for="Attachment"
+                               type="file"
+                               class="form-control"
+                               accept=".jpg,.jpeg,.png" />
+
+                        <small class="form-description">
+                            Attach an image to provide additional details
+                            about your request. Accepted formats: JPG,
+                            JPEG and PNG. Maximum file size: 5 MB.
+                        </small>
+
+                        <span asp-validation-for="Attachment"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <!-- INFORMATION NOTICE -->
+
+                    <div class="request-notice">
+
+                        <strong>Important Information</strong>
+
+                        <p>
+                            Your request will be directed to the
+                            appropriate facilities personnel based
+                            on the selected category.
+                        </p>
+
+                        <p>
+                            Immediate safety or security emergencies
+                            should be reported directly to the
+                            appropriate personnel.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- FORM BUTTONS -->
+
+                <div class="form-actions">
+
+                    <a asp-controller="Dashboard"
+                       asp-action="Requester"
+                       class="btn-outline">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn-primary">
+                        Submit Request
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</div>

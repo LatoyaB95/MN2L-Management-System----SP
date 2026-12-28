@@ -1,5 +1,60 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model MN2LManagementSystem.Models.AdminReportsViewModel
 @{
+    ViewData["Title"] = "Reports";
 }
+<div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+        <h3>Administrator</h3>
+        <nav class="sidebar-links">
+            <a asp-controller="Dashboard" asp-action="Admin">Overview</a>
+            <a asp-controller="Users" asp-action="Index">Manage Users</a>
+            <a asp-controller="Categories" asp-action="Index">Manage Categories</a>
+            <a class="active" asp-controller="Reports" asp-action="Index">Reports</a>
+            <a asp-controller="Account" asp-action="Profile">My Profile</a>
+        </nav>
+    </aside>
+    <section class="dashboard-content">
+        <div class="dashboard-heading"><h1>System Reports</h1><p>A summary of request activity and system usage.</p></div>
+        <div class="dashboard-stats">
+            <div class="stat-card stat-total"><p>Total Requests</p><h2>@Model.TotalRequests</h2></div>
+            <div class="stat-card"><p>Open Requests</p><h2>@Model.OpenRequests</h2></div>
+            <div class="stat-card"><p>Completed Requests</p><h2>@Model.CompletedRequests</h2></div>
+            <div class="stat-card"><p>Registered Users</p><h2>@Model.TotalUsers</h2></div>
+        </div>
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="card">
+                    <h2>Requests by Status</h2>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead><tr><th>Status</th><th class="text-end">Requests</th></tr></thead>
+                            <tbody>
+                                @foreach (var row in Model.StatusBreakdown)
+                                {
+                                    <tr><td>@row.StatusName</td><td class="text-end">@row.RequestCount</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card">
+                    <h2>Requests by Category</h2>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead><tr><th>Category</th><th class="text-end">Requests</th></tr></thead>
+                            <tbody>
+                                @foreach (var row in Model.CategoryBreakdown)
+                                {
+                                    <tr><td>@row.CategoryName</td><td class="text-end">@row.RequestCount</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-outline-primary" type="button" onclick="window.print()">Print Report</button>
+    </section>
+</div>

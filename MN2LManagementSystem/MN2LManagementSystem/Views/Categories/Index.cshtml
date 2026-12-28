@@ -1,5 +1,71 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model IEnumerable<MN2LManagementSystem.Models.AdminCategoryViewModel>
 @{
+    ViewData["Title"] = "Manage Categories";
 }
+<div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+        <h3>Administrator</h3>
+        <nav class="sidebar-links">
+            <a asp-controller="Dashboard" asp-action="Admin">Overview</a>
+            <a asp-controller="Users" asp-action="Index">Manage Users</a>
+            <a class="active" asp-controller="Categories" asp-action="Index">Manage Categories</a>
+            <a asp-controller="Reports" asp-action="Index">Reports</a>
+            <a asp-controller="Account" asp-action="Profile">My Profile</a>
+        </nav>
+    </aside>
+    <section class="dashboard-content">
+        <div class="dashboard-heading"><h1>Manage Categories</h1><p>Maintain the request categories used throughout the facilities system.</p></div>
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+        }
+        <div class="card">
+            <h2>Add a Category</h2>
+            <form asp-action="Create" method="post" class="row g-2 align-items-end">
+                @Html.AntiForgeryToken()
+                <div class="col-md-8"><label class="form-label" for="CategoryName">Category name</label><input class="form-control" id="CategoryName" name="CategoryName" maxlength="80" required /></div>
+                <div class="col-md-4"><button class="btn-primary" type="submit">Add Category</button></div>
+            </form>
+        </div>
+        <div class="card">
+            <h2>Existing Categories</h2>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>Category</th><th>Status</th><th>Update name</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var category in Model)
+                        {
+                            <tr>
+                                <td><strong>@category.CategoryName</strong></td>
+                                <td><span class="badge @(category.IsActive ? "bg-success" : "bg-secondary")">@(category.IsActive ? "Active" : "Inactive")</span></td>
+                                <td>
+                                    <form asp-action="Update" method="post" class="d-flex gap-2">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="CategoryID" value="@category.CategoryID" />
+                                        <input class="form-control" name="CategoryName" value="@category.CategoryName" maxlength="80" required />
+                                        <button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <form asp-action="ToggleStatus" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@category.CategoryID" />
+                                        <button class="btn btn-sm @(category.IsActive ? "btn-outline-danger" : "btn-outline-success")" type="submit">@(category.IsActive ? "Deactivate" : "Activate")</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted">No categories have been added.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
