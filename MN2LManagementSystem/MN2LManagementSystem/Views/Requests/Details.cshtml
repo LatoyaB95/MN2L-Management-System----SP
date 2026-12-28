@@ -34,7 +34,15 @@
                 My Requests
             </a>
 
-            <a href="#">Notifications</a>
+            <a asp-controller="Notifications"
+               asp-action="Index"
+               class="notification-link">
+
+                Notifications
+
+                @await Component.InvokeAsync("UnreadNotifications")
+
+            </a>
 
             <a asp-controller="Account"
                asp-action="Profile">

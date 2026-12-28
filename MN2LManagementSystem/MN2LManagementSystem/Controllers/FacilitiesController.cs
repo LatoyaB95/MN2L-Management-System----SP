@@ -336,6 +336,55 @@ namespace MN2LManagementSystem.Controllers
             command.ExecuteNonQuery();
         }
 
+        // CREATE REQUESTER NOTIFICATION
+
+        private void SaveNotification(
+            MySqlConnection connection,
+            MySqlTransaction transaction,
+            int requesterId,
+            int requestId,
+            string requestTitle,
+            string newStatus)
+        {
+            string query = @"
+        INSERT INTO Notifications
+        (
+            UserID,
+            RequestID,
+            Title,
+            Message,
+            IsRead,
+            DateCreated
+        )
+        VALUES
+        (
+            @UserID,
+            @RequestID,
+            @Title,
+            @Message,
+            0,
+           DATE_SUB(UTC_TIMESTAMP(), INTERVAL 5 HOUR)
+        )";
+
+            using var command =
+                new MySqlCommand(query, connection, transaction);
+
+            command.Parameters.AddWithValue(
+                "@UserID", requesterId);
+
+            command.Parameters.AddWithValue(
+                "@RequestID", requestId);
+
+            command.Parameters.AddWithValue(
+                "@Title", "Request Status Updated");
+
+            command.Parameters.AddWithValue(
+                "@Message",
+                $"Your request '{requestTitle}' is now {newStatus}.");
+
+            command.ExecuteNonQuery();
+        }
+
         // 1. MANAGE REQUESTS
 
         [HttpGet]
@@ -527,6 +576,18 @@ namespace MN2LManagementSystem.Controllers
                 assignedUserId,
                 "Request assigned to " + assignedTo);
 
+            // Notify requester when the request status changes
+            if (request.StatusId != newStatusId)
+            {
+                SaveNotification(
+                    connection,
+                    transaction,
+                    request.RequesterId,
+                    id,
+                    request.Title,
+                    "Assigned");
+            }
+
             transaction.Commit();
 
             TempData["Success"] =
@@ -679,6 +740,18 @@ namespace MN2LManagementSystem.Controllers
                 request.AssignedToUserId,
                 request.AssignedToUserId,
                 comments);
+
+            // Notify requester of the updated status
+            if (request.StatusId != newStatusId)
+            {
+                SaveNotification(
+                    connection,
+                    transaction,
+                    request.RequesterId,
+                    id,
+                    request.Title,
+                    status);
+            }
 
             transaction.Commit();
 

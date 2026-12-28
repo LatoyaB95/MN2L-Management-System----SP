@@ -5263,7 +5263,117 @@ p {
         width: 100%;
     }
 }
+/* ========================================
+   REQUESTER NOTIFICATIONS
+======================================== */
 
+.notification-item {
+    padding: 20px;
+    margin-bottom: 15px;
+    border: 1px solid #dce4ec;
+    border-radius: 8px;
+    background-color: #ffffff;
+}
+
+    .notification-item.unread {
+        background-color: #edf4fc;
+        border-left: 4px solid #246da3;
+    }
+
+    .notification-item.read {
+        background-color: #ffffff;
+        border-left: 4px solid #dce4ec;
+    }
+
+.notification-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+    .notification-heading h3 {
+        font-size: 18px;
+        font-weight: 600;
+        color: #194d80;
+        margin: 0;
+    }
+
+.notification-badge {
+    background-color: #246da3;
+    color: #ffffff;
+    padding: 4px 12px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.notification-item p {
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.notification-item .notification-date {
+    font-size: 13px;
+    color: #6c757d;
+    margin-bottom: 12px;
+}
+
+.notification-item .btn-outline {
+    display: inline-block;
+    font-size: 14px;
+    padding: 8px 16px;
+}
+
+.notification-item:last-child {
+    margin-bottom: 0;
+}
+/* NOTIFICATION PANEL HEADER */
+
+.notification-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+    .notification-panel-header h2 {
+        margin: 0;
+    }
+
+    .notification-panel-header form {
+        margin: 0;
+    }
+
+    .notification-panel-header .btn-outline {
+        font-size: 14px;
+        padding: 8px 16px;
+    }
+/* UNREAD NOTIFICATION COUNTER */
+
+.notification-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.notification-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #dc3545;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 20px;
+    margin-left: 8px;
+}
 
     
 
